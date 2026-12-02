@@ -64,8 +64,8 @@ div.expansion-container { display: none; }
 .step-line { width: 28px; height: 1px; background: var(--edge); }
 #child-prompt { font-size: clamp(21px, 3.2vw, 30px); line-height: 1.2; margin: 10px 0 0; font-weight: 650; letter-spacing: -.6px; }
 div.control-wrapper { padding: 0; flex: 0 0 118px; }
-div.control-container { flex-wrap: nowrap; gap: 20px; justify-content: center; }
-.listening-cat { width: 110px; height: 110px; flex: 0 0 auto; transform: rotate(-5deg); }
+div.control-container { flex-wrap: nowrap; gap: 16px; justify-content: center; }
+.listening-cat { width: 96px; height: 96px; flex: 0 0 auto; transform: rotate(-5deg); }
 .listening-cat svg { display: block; width: 100%; height: 100%; }
 .cat-rest-eyes { display: none; }
 div.controls { flex-wrap: nowrap; gap: 16px; }
@@ -77,8 +77,8 @@ div.controls { flex-wrap: nowrap; gap: 16px; }
 }
 body.colorscheme-light #play-button { background: #396957; color: #fffdfa; box-shadow: 0 6px 0 #254438; }
 #play-button i.fa { font-size: 42px; color: inherit; margin: 0; }
-#next-chord { width: 62px; height: 62px; border-radius: 22px; background: #d1e4d1; box-shadow: 0 5px 0 #8eab99; }
-#next-chord i.fa { font-size: 28px; margin: 0; color: #35463f; }
+#next-chord { width: 98px; height: 98px; border-radius: 32px; background: #d1e4d1; box-shadow: 0 5px 0 #8eab99; }
+#next-chord i.fa { font-size: 40px; margin: 0; color: #35463f; }
 #next-chord.deactivated { visibility: hidden; }
 #play-button:active, #next-chord:active { transform: translateY(4px); box-shadow: 0 2px 0 #8eab99; }
 #next-chord.last-sound i.fa:before { content: '\f00c'; }
@@ -107,14 +107,8 @@ body.colorscheme-light #play-button { background: #396957; color: #fffdfa; box-s
 #flag-holder .answer-icon.correct { color: #35463f; background: #fffdfa; border-radius: 50%; width: 54px; height: 54px; font-size: 28px; line-height: 54px; text-align: center; opacity: 1; }
 #flag-holder .answer-icon.correct:before { -webkit-text-stroke: 0; }
 #flag-holder .chord-notes-container { max-height: 85%; }
-body[data-stage=correction] #flag-holder .flag-wrapper:not(:has(.flag-correct)) { opacity: .35; }
-body[data-stage=correction] #flag-holder .answer-icon.correct:before { content: '\f028'; }
-body[data-stage=explore] #flag-holder .flag::after {
-    content: '\f028'; font-family: ForkAwesome; font-size: 22px; color: #fff; text-shadow: 0 1px 3px #0008;
-    position: absolute; right: 14px; bottom: 12px;
-}
 body[data-stage=explore] #play-button { visibility: hidden; }
-.preview-playing .flag { outline: 3px solid var(--ink); outline-offset: 4px; }
+
 .child-footer { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; gap: 15px; padding-top: 8px; }
 #practice-progress { display: flex; align-items: center; gap: 8px; }
 .progress-stone { width: 26px; height: 9px; border-radius: 9px; background: linear-gradient(to right, var(--accent) var(--fill), var(--edge) var(--fill)); }
@@ -190,7 +184,7 @@ body.sound-playing .listening-cat { animation: listen-breathe 1s ease-in-out inf
     div.cim-container { gap: 8px; padding-top: max(8px, env(safe-area-inset-top)); }
     div.control-wrapper { flex-basis: 96px; }
     .listening-cat { width: 86px; height: 86px; }
-    #play-button { width: 80px; height: 80px; border-radius: 25px; }
+    #play-button, #next-chord { width: 80px; height: 80px; border-radius: 25px; }
     .child-footer { gap: 6px; }
     [data-game-step] { width: 28px; height: 28px; }
     #flag-holder { gap: 12px; }
@@ -215,3 +209,51 @@ body.sound-playing .listening-cat { animation: listen-breathe 1s ease-in-out inf
 .shape-container { position: absolute; width: 0; height: 0; overflow: hidden; }
 #flag-holder, #flag-holder .flag-wrapper, #flag-holder .flag { touch-action: pan-y; }
 #flag-holder .note-wrapper { width: min(2em, 28%); height: min(2em, 100%); }
+
+// The first choice and the sound currently playing are two different things.
+#child-hint { font-size: 13px; color: var(--muted); line-height: 1.4; max-width: 420px; min-height: 2.8em; margin: 7px auto 0; }
+#play-button, #next-chord { position: relative; }
+.control-label { position: absolute; top: calc(100% + 9px); left: 50%; transform: translateX(-50%); font-size: 11px; line-height: 1.2; white-space: nowrap; color: var(--ink); }
+#flag-holder .answer-selected .flag { box-shadow: inset 0 0 0 5px #fffdfa, inset 0 0 0 8px #35463f, 0 5px 0 #0003; }
+#flag-holder .pick-badge, #flag-holder .pad-speaker {
+    position: absolute; z-index: 21; pointer-events: none; display: none;
+    align-items: center; justify-content: center; gap: 6px;
+    color: #35463f; background: #fffdfa; box-shadow: 0 2px 5px #0003;
+    border-radius: 14px; padding: 6px 9px; font-size: 12px; line-height: 1.2;
+}
+#flag-holder .pick-badge { top: 10px; left: 10px; }
+#flag-holder .pick-badge i { font-size: 19px; }
+#flag-holder .answer-selected .pick-badge { display: flex; }
+#flag-holder .pad-speaker { right: 10px; bottom: 10px; width: 30px; height: 30px; padding: 0; opacity: .75; font-size: 17px; }
+body:is([data-stage=feedback], [data-stage=correction], [data-stage=explore]) #flag-holder .pad-speaker { display: flex; }
+#flag-holder .preview-playing .pad-speaker { opacity: 1; background: #35463f; color: #fffdfa; box-shadow: 0 0 0 3px #fffdfa; }
+body.gentle-hints #flag-holder .answer-selected { animation: pick-pop .25s ease-out; }
+body.gentle-hints #flag-holder .preview-playing .pad-speaker i { animation: sound-pulse .65s ease-in-out infinite alternate; }
+body[data-stage=feedback] .listening-cat .cat-eyes { display: none; }
+body[data-stage=feedback] .listening-cat .cat-rest-eyes { display: block; }
+body.gentle-hints[data-stage=feedback]:not(.sound-playing) .listening-cat { animation: happy-nod .55s ease-in-out 2; }
+.listening-trail { display: flex; align-items: center; gap: 10px; }
+#practice-count { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.progress-stone { height: 18px; display: grid; place-items: center; }
+.progress-stone.filled::after { content: '✓'; font-size: 12px; line-height: 1; color: var(--paper); }
+@keyframes pick-pop { 50% { transform: translateY(4px) scale(.97); } }
+@keyframes sound-pulse { to { transform: scale(1.2); } }
+@keyframes happy-nod { 50% { transform: rotate(5deg) translateY(-5px); } }
+// Compact levels keep the picture badges without covering chord notes.
+#flag-holder.flags-compact .pick-badge { top: 5px; left: 5px; padding: 3px 5px; }
+#flag-holder.flags-compact .pick-badge span { display: none; }
+#flag-holder.flags-compact .pick-badge i { font-size: 14px; }
+#flag-holder.flags-compact .pad-speaker { right: 5px; bottom: 5px; width: 22px; height: 22px; font-size: 13px; }
+#flag-holder.flags-compact .answer-icon.correct { width: 30px; height: 30px; font-size: 19px; line-height: 30px; }
+@media (orientation: landscape) and (max-height: 550px) {
+    #child-hint { font-size: 11px; min-height: 0; }
+    body:not(.parent-mode) .cim-container { grid-template-rows: 44px 100px 1fr 50px; }
+    #practice-count { display: none; }
+}
+
+@media (max-width: 380px) {
+    .listening-cat { width: 70px; height: 70px; }
+    div.control-container, div.controls { gap: 12px; }
+    #play-button, #next-chord { width: 80px; height: 80px; border-radius: 25px; }
+    #flag-holder .pick-badge { font-size: 10px; gap: 4px; }
+}

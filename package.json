@@ -10,11 +10,17 @@
   "devDependencies": {
     "@playwright/test": "^1.58.1",
     "@types/node": "^25.2.1",
+    "@types/qrcode": "^1.5.6",
     "esbuild": "^0.24.0",
+    "happy-dom": "^21.0.4",
+    "jsqr": "^1.4.0",
     "pitchfinder": "^2.3.4",
     "pngjs": "^7.0.0",
     "sass": "^1.80.0",
     "typescript": "^5.6.0",
     "vitest": "^4.0.18"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
   }
 }

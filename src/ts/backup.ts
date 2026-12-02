@@ -1,6 +1,7 @@
 import { CHORDS_TONE, INSTRUMENTS } from './data';
 import { Profile, SessionStats } from './types';
 import { initializeProfileDefaults } from './state';
+import { validateAdventures } from './adventures';
 
 type History = Record<string, Record<string, SessionStats[]>>;
 function object(value: unknown): Record<string, any> {
@@ -56,6 +57,7 @@ export function parseBackup(text: string): { profiles: Profile[]; history: Histo
         } as Profile;
         if (!Number.isSafeInteger(profile.target_number) || profile.target_number < 1) throw new Error('Invalid practice target.');
         initializeProfileDefaults(profile);
+        if (p.adventures !== undefined) profile.adventures = validateAdventures(p.adventures);
         const choices: Record<string, string[]> = {
             show_chord_mode: ['always', 'black_only', 'never'], reveal_chord_mode: ['always', 'after_guess'],
             chord_display_mode: ['shapes_and_letters', 'shapes_only', 'letters_only'],

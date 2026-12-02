@@ -6,7 +6,7 @@ export function getChildStage(): ChildStage { return stage; }
 
 const messages: Record<ChildStage, string> = {
     ready: 'Tap to listen', loading: 'Listen…', choose: 'Which color?',
-    correction: 'Listen to this one', feedback: 'Here we go!',
+    correction: 'Let’s compare!', feedback: 'Nice listening!',
     complete: 'All done for now', explore: 'Try the sounds',
 };
 
@@ -16,15 +16,32 @@ export function setChildStage(next: ChildStage): void {
     document.body.classList.toggle('gentle-hints', getCurrentProfile().enable_onboarding_hints);
     const label = document.getElementById('child-prompt');
     if (label) label.textContent = messages[next];
+    const hint = document.getElementById('child-hint');
+    const hints: Record<ChildStage, string> = {
+        ready: 'Press the speaker to start.', loading: 'Get your listening ears ready.',
+        choose: 'Tap your pick — it will play its sound.',
+        correction: 'Tap any color to compare, or go to the next sound.',
+        feedback: 'Tap any color to compare, or go to the next sound.',
+        complete: 'You filled your listening trail!', explore: 'Every color has a sound. Try them all!',
+    };
+    if (hint) hint.textContent = hints[next];
     const play = document.getElementById('play-button') as HTMLButtonElement;
     const advance = document.getElementById('next-chord') as HTMLButtonElement;
-    if (play) play.disabled = next === 'complete' || next === 'explore';
+    if (play) {
+        play.disabled = next === 'complete' || next === 'explore';
+        const answered = next === 'correction' || next === 'feedback';
+        play.setAttribute('aria-label', answered ? 'Replay the mystery sound' : 'Listen to the sound again');
+        const caption = play.querySelector('.control-label');
+        if (caption) caption.textContent = answered ? 'Mystery sound' : 'Listen';
+    }
     if (advance) {
-        advance.disabled = next !== 'feedback';
+        advance.disabled = next !== 'feedback' && next !== 'correction';
         advance.classList.toggle('deactivated', advance.disabled);
         const last = getCurrentProfile().stats.identifications >= getCurrentTargetNumber();
         advance.setAttribute('aria-label', last ? 'Finish practice' : 'Next sound');
         advance.classList.toggle('last-sound', last);
+        const caption = advance.querySelector('.control-label');
+        if (caption) caption.textContent = last ? 'Finish' : 'Next';
     }
     const explore = document.getElementById('explore-button');
     if (explore) {
@@ -34,11 +51,16 @@ export function setChildStage(next: ChildStage): void {
         explore.querySelector('span')!.textContent = next === 'explore' ? 'Play a round' : 'Try the sounds';
     }
     document.querySelectorAll<HTMLElement>('#flag-holder .flag-wrapper').forEach(pad => {
-        const enabled = next === 'choose' || next === 'explore' || (next === 'correction' && !!pad.querySelector('.flag-correct'));
+        const answered = next === 'correction' || next === 'feedback';
+        const enabled = next === 'choose' || next === 'explore' || answered;
+        const selected = pad.classList.contains('answer-selected');
+        pad.setAttribute('aria-pressed', String(selected));
+        const color = pad.dataset.color!.replace('light', 'light ').replace('skyblue', 'sky blue');
+        pad.setAttribute('aria-label', `${color} sound${selected ? ', your pick' : ''}${answered && pad.querySelector('.flag-correct') ? ', matches the mystery sound' : ''}${answered ? '. Tap to hear again' : ''}`);
         pad.setAttribute('aria-disabled', String(!enabled));
         pad.tabIndex = enabled && pad.classList.contains('visible') ? 0 : -1;
     });
-    const activeStep = next === 'ready' || next === 'loading' ? 'listen' : next === 'feedback' || next === 'complete' ? 'next' : 'choose';
+    const activeStep = next === 'ready' || next === 'loading' ? 'listen' : next === 'complete' ? 'next' : next === 'feedback' || next === 'correction' || next === 'explore' ? 'compare' : 'choose';
     document.querySelectorAll<HTMLElement>('[data-game-step]').forEach(step => {
         step.classList.toggle('current', step.dataset.gameStep === activeStep);
         if (step.dataset.gameStep === activeStep) step.setAttribute('aria-current', 'step');
@@ -55,10 +77,13 @@ export function updateChildProgress(): void {
     progress.setAttribute('aria-valuemax', String(total));
     progress.setAttribute('aria-valuenow', String(done));
     progress.setAttribute('aria-valuetext', `${done} of ${total} sounds practiced`);
+    const count = document.getElementById('practice-count');
+    if (count) count.textContent = `${done} / ${total} sounds`;
     // Five stepping stones describe progress, not accuracy. Never penalize mistakes.
     progress.replaceChildren(...Array.from({ length: 5 }, (_, i) => {
         const stone = document.createElement('span');
         stone.className = 'progress-stone';
+        stone.classList.toggle('filled', done / total * 5 >= i + 1);
         stone.style.setProperty('--fill', `${Math.max(0, Math.min(1, done / total * 5 - i)) * 100}%`);
         stone.setAttribute('aria-hidden', 'true');
         return stone;

@@ -1,3 +1,5 @@
+import { initProfileTransfer } from './transferUi';
+import { initAdventures } from './adventureUi';
 import { initBackupImport } from './backupUi';
 import { initPwa } from './pwa';
 import { loadState, getCurrentProfile, isRecent, STATE } from './state';
@@ -92,6 +94,7 @@ export function installFlagPointerHandling(): void {
     holder.addEventListener('keydown', (event) => {
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
+            if (event.repeat) return;
             const pad = (event.target as Element).closest('.flag-wrapper.visible') as HTMLElement | null;
             if (pad) selectFlagWrapper(pad);
         }
@@ -186,6 +189,8 @@ document.addEventListener('DOMContentLoaded', function () {
     updateStatsDisplay();
     cleanSessionHistory();
     initActiveState();
+    initProfileTransfer();
+    initAdventures();
 });
 
 document.addEventListener('visibilitychange', () => {

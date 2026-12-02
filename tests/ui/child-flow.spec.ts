@@ -25,10 +25,10 @@ test('a missed answer is taught again without counting the correction twice', as
   await expect(page.locator('body')).toHaveAttribute('data-stage', 'choose');
   await page.locator('#yellow-flag').click();
   await expect(page.locator('body')).toHaveAttribute('data-stage', 'correction');
-  await expect(page.locator('#next-chord')).toBeDisabled();
+  await expect(page.locator('#next-chord')).toBeEnabled();
   await expect(page.locator('#red-flag .flag')).toHaveClass(/flag-correct/);
   await page.locator('#red-flag').click();
-  await expect(page.locator('body')).toHaveAttribute('data-stage', 'feedback');
+  await expect(page.locator('body')).toHaveAttribute('data-stage', 'correction');
   expect(await page.evaluate(() => {
     const state = JSON.parse(localStorage.getItem('bsharp_state')!);
     return [state.profiles[100].stats.identifications, state.profiles[100].stats.correct];

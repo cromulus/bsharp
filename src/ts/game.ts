@@ -7,7 +7,7 @@ import {
     newStats, isRecent
 } from './state';
 import { getCurrentCoefficients, updateStartTimeIfNeeded, updateStats, normalizeStatsObject } from './stats';
-import { getAudioFiles, audioFileElem, playChordFiles, playMedia, stopPlayback } from './audio';
+import { getAudioFiles, audioFileElem, playMedia, stopPlayback } from './audio';
 import { populateFlags, updateStatsDisplay, resetCatEmoji, setCatEmoji, setChordDisplayMode, populateProfileUiElements } from './ui';
 import { getChildStage, setChildStage } from './childUi';
 
@@ -18,7 +18,6 @@ let _SELECTED_ELEM: HTMLElement | null = null;
 let _CORRECT_ELEM: HTMLElement | null = null;
 let _CURRENT_AUDIO: AudioFileInfo | null = null;
 let _AUDIO_PLAYED = false;
-let correctionPending = false;
 let _EMOJI_LOCK = false;
 let _CURRENT_COEFFICIENTS: number[] | null = null;
 let _PERSIST_REACTION_FACE_ENABLED = false;
@@ -47,6 +46,7 @@ export function chordsOn(): boolean {
 
 function onAudioEnded(): void {
     document.body.classList.remove('sound-playing');
+    document.querySelectorAll('.preview-playing').forEach(el => el.classList.remove('preview-playing'));
 }
 
 export function stopCurrentAudio(): void {
@@ -69,6 +69,7 @@ function _getWeights(): number[] | undefined {
 }
 
 export function selectNewColor(): void {
+    document.querySelectorAll('.answer-selected').forEach(el => el.classList.remove('answer-selected'));
     const weights = _getWeights();
     _CORRECT_COLOR = getTestDeterministicColor() ?? randomElem(getSelectedColors(), weights);
     if (_SELECTED_ELEM !== null) {
@@ -97,7 +98,6 @@ export function populateAudio(): void {
     const playButton = document.getElementById('play-button');
     if (playButton) playButton.classList.remove('deactivated');
     _AUDIO_PLAYED = false;
-    correctionPending = false;
     setChildStage(getCurrentProfile().stats.identifications >= getCurrentTargetNumber() ? 'complete' : 'ready');
 }
 
@@ -108,16 +108,15 @@ export function playAudio(): void {
     if (!_CURRENT_AUDIO) return;
 
     const wasAnswered = _SELECTED_ELEM !== null;
+    stopCurrentAudio();
     _AUDIO_PLAYED = false;
     const chord = audioFileElem(_CURRENT_AUDIO, onAudioEnded);
-    if (!correctionPending && !wasAnswered) setChildStage('loading');
+    if (!wasAnswered) setChildStage('loading');
     playMedia(chord, () => {
         _AUDIO_PLAYED = true;
         document.body.classList.add('sound-playing');
-        if (correctionPending) {
-            correctionPending = false;
-            setChildStage('feedback');
-        } else if (!wasAnswered) setChildStage('choose');
+        if (wasAnswered) document.getElementById(`${_CORRECT_COLOR}-flag`)?.classList.add('preview-playing');
+        if (!wasAnswered) setChildStage('choose');
     }, () => {
         if (!wasAnswered) setChildStage('ready');
     });
@@ -138,11 +137,11 @@ export function selectFlagWrapper(wrapperElem: HTMLElement): void {
         playChord(wrapperElem.dataset.color!);
         return;
     }
-    if (correctionPending) {
-        if (wrapperElem.dataset.color === _CORRECT_COLOR) playAudio();
+    if (_SELECTED_ELEM !== null) {
+        playColorSound(wrapperElem.dataset.color!, wrapperElem.dataset.color === _CORRECT_COLOR);
         return;
     }
-    if (_SELECTED_ELEM !== null || !_AUDIO_PLAYED) return;
+    if (!_AUDIO_PLAYED) return;
     stopCurrentAudio();
 
     const chosenColor = wrapperElem.dataset.color;
@@ -167,8 +166,11 @@ export function selectFlagWrapper(wrapperElem: HTMLElement): void {
         setCatEmoji(5);
     }
     _SELECTED_ELEM = elem;
-    correctionPending = !isCorrect;
+    wrapperElem.classList.add('answer-selected');
     setChildStage(isCorrect ? 'feedback' : 'correction');
+    // Start playback in the tap handler so mobile browsers retain audio permission.
+    // Later taps only compare sounds; the first answer above is the scored one.
+    playColorSound(chosenColor, isCorrect);
 
     if (getCurrentProfile().persist_reaction_face &&
         getCurrentProfile().stats.identifications < getCurrentTargetNumber()) {
@@ -285,12 +287,19 @@ export function changeInstrumentSelector(to?: string): void {
     }
 }
 
-export function playChord(color: string): void {
-    playChordFiles(getCurrentProfile().current_instrument, color, () => {
-        document.querySelectorAll('.preview-playing').forEach(el => el.classList.remove('preview-playing'));
+function playColorSound(color: string, matchesAnswer = false): void {
+    const files = getAudioFiles(getCurrentProfile().current_instrument).get(color);
+    const recording = matchesAnswer ? _CURRENT_AUDIO : files && randomElem(files);
+    if (!recording) return;
+    stopCurrentAudio();
+    playMedia(audioFileElem(recording, onAudioEnded), () => {
+        document.getElementById(`${color}-flag`)?.classList.add('preview-playing');
+        document.body.classList.add('sound-playing');
     });
-    document.querySelectorAll('.preview-playing').forEach(el => el.classList.remove('preview-playing'));
-    document.getElementById(`${color}-flag`)?.classList.add('preview-playing');
+}
+
+export function playChord(color: string): void {
+    playColorSound(color);
 }
 
 export function getEmojiLock(): boolean {

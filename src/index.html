@@ -39,6 +39,7 @@
     <div class="cim-container">
         <div class="menu-container" id="menu-container">
             <div class="brand" aria-label="BSharp"><span class="brand-mark">B♯</span><span class="brand-name">little listening club</span></div>
+            <button id="open-adventures" type="button" aria-label="Listening adventures"><i class="fa fa-compass" aria-hidden="true"></i><span>Adventures</span></button>
             <div class="menu-spacer"></div>
             <div class="expansion-container">
                 <div class="infobox-container" id="home-button">
@@ -90,21 +91,24 @@
         </div>
         <span id="parent-hint" role="status"></span>
         <div class="child-heading">
-            <div class="step-pictures" aria-label="Listen, choose a color, then next">
+            <div class="step-pictures" aria-label="Listen, choose a color, compare sounds, then next">
                 <span data-game-step="listen" aria-label="Listen"><i class="fa fa-volume-up" aria-hidden="true"></i></span>
                 <span class="step-line" aria-hidden="true"></span>
                 <span data-game-step="choose" aria-label="Choose a color"><i class="fa fa-hand-pointer-o" aria-hidden="true"></i></span>
                 <span class="step-line" aria-hidden="true"></span>
+                <span data-game-step="compare" aria-label="Compare sounds"><i class="fa fa-music" aria-hidden="true"></i></span>
+                <span class="step-line" aria-hidden="true"></span>
                 <span data-game-step="next" aria-label="Next"><i class="fa fa-arrow-right" aria-hidden="true"></i></span>
             </div>
             <h1 id="child-prompt" aria-live="polite">Tap to listen</h1>
+            <p id="child-hint">Press the speaker to start.</p>
         </div>
         <div id="panel-area">
             <!-- Infobox -->
             <div class="infobox panel" id="i-infobox">
                 <h2>Listen together, a little at a time</h2>
                 <p>First, use <strong>Try the sounds</strong>. Tap a color, listen together, and name the color. Begin with red alone if the sounds are new. Add yellow when your child knows red.</p>
-                <p>In practice, tap the speaker, then let your child choose a color. The arrow appears when it is time for the next sound. After a mix-up, the matching color is highlighted: tap it to hear that sound again. Only the first answer is recorded.</p>
+                <p>In practice, tap the speaker, then let your child choose a color. Your pick plays its sound and stays marked with a hand. After answering, tap any color to compare sounds; the speaker replays the mystery sound. The ✓ marks the matching color. Next is available as soon as you choose; comparing sounds is optional. Only your first answer is recorded.</p>
                 <p>The five stepping stones show how far through the session you are, not how many answers were right. Practice ends at the target you set. There is no timer to beat, and you can stop early.</p>
                 <h3>What this is practicing</h3>
                 <p>The aim is to associate a chord's sound with a consistent color, without needing to read music. Repeated, brief practice builds familiarity. Parents choose when to introduce another color; the app never advances a level automatically.</p>
@@ -150,6 +154,7 @@
                     <button id="apply-import" class="button settings-button" type="button" hidden>Add imported profiles</button>
                     </details>
                 </section>
+                <button id="open-transfer" class="button settings-button" type="button">Transfer a profile</button>
                 <div id="profile-switcher"></div>
                 <div class="entry-row">
                     <label for="profile_name">Profile Name:</label>
@@ -259,10 +264,10 @@
                 </div>
                 <div class="controls">
                     <button id="play-button" type="button" class="deactivated" onclick="play_audio()" aria-label="Listen to the sound again">
-                        <i class="fa fa-volume-up" aria-hidden="true"></i><span class="sr-only">Listen</span>
+                        <i class="fa fa-volume-up" aria-hidden="true"></i><span class="control-label">Listen</span>
                     </button>
                     <button id="next-chord" type="button" class="deactivated" onclick="next_audio()" aria-label="Next sound" disabled>
-                        <i class="fa fa-arrow-right" aria-hidden="true"></i><span class="sr-only">Next</span>
+                        <i class="fa fa-arrow-right" aria-hidden="true"></i><span class="control-label">Next</span>
                     </button>
                 </div>
             </div>
@@ -447,7 +452,10 @@
 
         </div>
         <footer class="child-footer">
-            <div id="practice-progress" role="progressbar" aria-label="Practice progress" aria-valuemin="0"></div>
+            <div class="listening-trail">
+                <div id="practice-progress" role="progressbar" aria-label="Practice progress" aria-valuemin="0"></div>
+                <span id="practice-count" aria-hidden="true"></span>
+            </div>
             <button id="explore-button" type="button" onclick="toggle_explore()" aria-label="Explore sounds without scoring" aria-pressed="false"><i class="fa fa-music" aria-hidden="true"></i><span>Try the sounds</span></button>
         </footer>
         <div class="parent-session-heading"><h2>Practice setup</h2><p>Set this up together, then return to play. Hold the lock to come back.</p></div>
@@ -559,6 +567,71 @@
         </defs>
     </svg>
 </div>
+        <dialog id="adventure-dialog" aria-label="Listening adventures">
+            <div class="adventure-topbar"><span class="adventure-wordmark">B♯ <span>THE LISTENING CLUB</span></span><div><button id="adventure-back" type="button" hidden>← All adventures</button><button id="close-adventures" type="button" aria-label="Close adventures">✕</button></div></div>
+            <section id="adventure-hub">
+                <header class="adventure-welcome"><p class="adventure-eyebrow">LITTLE EARS. BIG ADVENTURES.</p><h1 id="adventure-player" tabindex="-1"></h1><p>Listen, find the color, and see where it takes you.</p></header>
+                <div class="adventure-identity"><label for="adventure-player-select">Player</label><select id="adventure-player-select"></select><button id="adventure-add-player" type="button">+ Add a player</button></div>
+                <form id="adventure-name-form"><label for="adventure-name">New player name</label><div><input id="adventure-name" type="text" maxlength="40" autocomplete="off" placeholder="What should we call you?" required><button type="submit" class="adventure-primary">Add player</button></div><p id="adventure-name-error" role="status"></p></form>
+                <div class="adventure-section-heading"><h2>Choose a little adventure</h2><span>No timer. Take your time.</span></div>
+                <p id="adventure-sound-set" class="album-help"></p>
+                <div id="adventure-games"></div>
+                <div class="adventure-section-heading"><h2 id="sticker-heading" tabindex="-1">Your sticker book</h2><span id="sticker-count"></span></div>
+                <p class="album-help">Finish an adventure to collect its sticker. Come back for silver at 5 and gold at 10.</p>
+                <div id="adventure-album"></div>
+                <p class="adventure-save-note">Your name, stickers, and unfinished adventures are saved with this player on this device. Grown-ups can transfer them to another device.</p>
+            </section>
+            <section id="adventure-play" hidden>
+                <header class="adventure-play-heading"><p id="adventure-stop" class="adventure-eyebrow"></p><h1 id="adventure-game-title"></h1><p id="adventure-instruction"></p></header>
+                <div id="adventure-progress" role="progressbar" aria-label="Adventure progress" aria-valuemin="0" aria-valuemax="5"></div>
+                <div id="adventure-scene"></div>
+                <div id="adventure-sounds"></div>
+                <p id="adventure-feedback" role="status" aria-live="polite"></p>
+                <div id="adventure-board"></div>
+                <p class="adventure-play-note">Match to move forward. Listen again anytime.</p>
+            </section>
+            <section id="adventure-result" hidden></section>
+        </dialog>
+        <dialog id="transfer-dialog" aria-labelledby="transfer-title">
+            <h2 id="transfer-title">Transfer a profile</h2>
+            <p>Copy a profile to another phone or browser. This is a snapshot; future practice stays on each device.</p>
+            <section id="transfer-send">
+                <label for="transfer-source">Profile to send</label>
+                <select id="transfer-source"></select>
+                <label for="transfer-address">BSharp web address</label>
+                <input id="transfer-address" type="url" spellcheck="false">
+                <button id="generate-transfer" class="button" type="button">Create QR code</button>
+                <div id="transfer-output" hidden>
+                    <canvas id="transfer-qr" role="img" aria-label="Scan with the other phone’s camera to copy this profile" hidden></canvas>
+                    <p id="transfer-qr-help"></p>
+                    <label for="transfer-link">Transfer link</label>
+                    <textarea id="transfer-link" readonly rows="3"></textarea>
+                    <button id="copy-transfer" class="button" type="button">Copy link</button>
+                </div>
+                <button id="download-transfer" class="button" type="button">Save profile transfer file</button>
+                <p>The QR code, link and file contain this profile’s name, settings and full saved history. Share only with someone you want to give this progress to.</p>
+                <hr>
+                <label for="receive-transfer-file">Receive a profile transfer file</label>
+                <input id="receive-transfer-file" type="file" accept=".json,application/json">
+                <label for="receive-transfer-link">Or paste a transfer link</label>
+                <textarea id="receive-transfer-link" rows="2" spellcheck="false"></textarea>
+                <button id="read-transfer-link" class="button" type="button">Preview transfer</button>
+            </section>
+            <section id="transfer-receive" hidden>
+                <p id="transfer-preview"></p>
+                <label for="transfer-target">Import into</label>
+                <select id="transfer-target"></select>
+                <div id="transfer-name-row">
+                    <label for="transfer-name">New profile name</label>
+                    <input id="transfer-name" type="text" maxlength="100">
+                </div>
+                <label id="transfer-replace-row" hidden><input id="confirm-replace" type="checkbox"> <span id="transfer-replace-warning"></span></label>
+                <button id="apply-transfer" class="button" type="button" hidden>Create profile</button>
+            </section>
+            <p id="transfer-status" role="status" aria-live="polite"></p>
+            <button id="close-transfer" class="button" type="button">Cancel / close</button>
+        </dialog>
+
         <div class="modal-overlay" id="screen-pinning-modal">
         <div class="modal-content">
             <p><strong>iPhone / iPad:</strong> Enable Guided Access in Settings &gt; Accessibility. Open BSharp, then triple-click the side or Home button to start Guided Access.</p>

@@ -131,6 +131,17 @@ export function populateFlags(
     if (!baseElem) return;
 
     for (const wrapperElem of baseElem.querySelectorAll('.flag-wrapper') as NodeListOf<HTMLElement>) {
+        if (!wrapperElem.querySelector('.pick-badge')) {
+            const pick = document.createElement('span');
+            pick.className = 'pick-badge';
+            pick.setAttribute('aria-hidden', 'true');
+            pick.innerHTML = '<i class="fa fa-hand-pointer-o"></i><span>Your pick</span>';
+            const speaker = document.createElement('span');
+            speaker.className = 'pad-speaker';
+            speaker.setAttribute('aria-hidden', 'true');
+            speaker.innerHTML = '<i class="fa fa-volume-up"></i>';
+            wrapperElem.append(pick, speaker);
+        }
         wrapperElem.setAttribute('role', 'button');
         wrapperElem.setAttribute('aria-label', `${wrapperElem.dataset.color!.replace('light', 'light ').replace('skyblue', 'sky blue')} sound`);
         if (colors.includes(wrapperElem.dataset.color!)) {
