@@ -2,12 +2,15 @@
 import concurrent.futures
 import importlib.util
 import json
+import sys
 from pathlib import Path
 import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
+
+sys.path.insert(0, str(Path(__file__).parents[1] / 'server'))
 
 spec = importlib.util.spec_from_file_location('sync_service', Path(__file__).parents[1] / 'server/sync.py')
 service = importlib.util.module_from_spec(spec)
@@ -21,7 +24,7 @@ class SyncServiceTest(unittest.TestCase):
         self.start()
 
     def start(self):
-        self.server = service.create_server(('127.0.0.1', 0), self.db)
+        self.server = service.create_server(('127.0.0.1', 0), self.db, require_access=False)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
         self.url = f'http://127.0.0.1:{self.server.server_port}'

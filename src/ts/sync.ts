@@ -1,3 +1,4 @@
+import { api, accessSession } from './access';
 import { STATE, STATE_KEY, SESSION_HISTORY_KEY, getSessionHistory } from './state';
 import { AppState, SessionStats } from './types';
 import { ProfileTransfer, parseProfileTransfer, transferFile } from './transfer';
@@ -105,11 +106,12 @@ function apply(id: number, snapshot: ProfileTransfer, pairs: Bindings): void {
 }
 function safeToApply(): boolean {
     const adventure = document.getElementById('adventure-dialog') as HTMLDialogElement | null;
+    const journey = document.getElementById('journey-dialog') as HTMLDialogElement | null;
     const transfer = document.getElementById('transfer-dialog') as HTMLDialogElement | null;
-    return !adventure?.open && !transfer?.open && ['ready', 'complete'].includes(getChildStage());
+    return !journey?.open && !adventure?.open && !transfer?.open && ['ready', 'complete'].includes(getChildStage());
 }
 async function request(path: string, method = 'GET', token?: string, body?: unknown): Promise<any> {
-    const response = await fetch(path, { method, cache: 'no-store', credentials: 'omit',
+    const response = await fetch(path, { method, cache: 'no-store', credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         ...(body ? { body: JSON.stringify(body) } : {}), signal: AbortSignal.timeout(15000) });
     if (response.status === 404) throw new Error('Pairing is unavailable. Keep this profile and pair it again.');
@@ -119,28 +121,33 @@ async function request(path: string, method = 'GET', token?: string, body?: unkn
 
 export function isPaired(id: number): boolean { return !!bindings()[id]; }
 
-export async function createPairLink(id: number, address: string): Promise<string> {
-    if (!crypto.subtle || !/^https?:$/.test(location.protocol)) throw new Error('Open the HTTPS BSharp website to pair browsers.');
-    const base = new URL(address);
-    if (base.origin !== location.origin || base.pathname !== location.pathname) throw new Error('Use this BSharp web address for browser sync.');
-    const all = bindings();
-    let pair = all[id];
-    if (!pair) {
-        // Existing unfinished runs receive an identity before the first pairing.
-        for (const run of Object.values(STATE.profiles[id].adventures?.runs ?? {})) run!.id ??= crypto.randomUUID();
-        const snapshot = capture(id);
-        const key = encode(crypto.getRandomValues(new Uint8Array(32)));
-        const result = await request('api/sync', 'POST', undefined, { data: await encrypt(snapshot, key) });
-        pair = { id: result.id, token: result.token, key, revision: result.revision, base: snapshot };
-        // Read again after the network request so other profiles' pairings survive.
-        const current = bindings();
-        current[id] = pair;
-        commit(STATE, getSessionHistory(), current);
+export function pairFor(id:number):Pair|undefined { return bindings()[id]; }
+export async function ensurePair(id:number):Promise<Pair> {
+    let pair=bindings()[id];
+    if(pair) {
+        if(!accessSession?.legacy && !accessSession?.profiles.some(p=>p.profile_id===pair.id)) {
+            await api('/api/access/claim','POST',{profile_id:pair.id,token:pair.token});
+            if(accessSession)accessSession.profiles.push({profile_id:pair.id,role:'owner'});
+        }
+        return pair;
     }
-    base.search = '';
-    base.hash = `${SYNC_PREFIX}${pair.id}.${pair.token}.${pair.key}`;
-    status('Paired · changes sync automatically when online.');
-    return base.href;
+    for(const run of Object.values(STATE.profiles[id].adventures?.runs??{}))run!.id??=crypto.randomUUID();
+    const snapshot=capture(id),key=encode(crypto.getRandomValues(new Uint8Array(32)));
+    const result=await request('api/sync','POST',undefined,{data:await encrypt(snapshot,key)});
+    pair={id:result.id,token:result.token,key,revision:result.revision,base:snapshot};
+    const all=bindings();all[id]=pair;commit(STATE,getSessionHistory(),all);
+    if(accessSession)accessSession.profiles.push({profile_id:pair.id,role:'owner'});
+    return pair;
+}
+export async function createPairLink(id:number,address:string):Promise<string> {
+    const base=new URL(address);
+    if(base.origin!==location.origin||base.pathname!==location.pathname)throw new Error('Use this BSharp address for browser sync.');
+    const pair=await ensurePair(id);
+    if(accessSession?.legacy) {base.hash=`${SYNC_PREFIX}${pair.id}.${pair.token}.${pair.key}`;return base.href;}
+    const invitation=await api('/api/access/invite','POST',{profile_id:pair.id});
+    const url=new URL('/access.html',location.origin);
+    url.hash=new URLSearchParams({invite:invitation.code,kind:'sync',account:invitation.account?'1':'0'}).toString();
+    return url.href;
 }
 
 export async function readPairLink(text: string): Promise<IncomingPair> {

@@ -1,3 +1,4 @@
+import { emptyLearning,recordPractice } from './learning';
 import { ADVENTURE_LENGTH, AdventureBook, AdventureRun, chooseAdventure, earnedStickers, GAME_IDS, GameId, GAMES, startAdventure, validateAdventures } from './adventures';
 import { getCurrentProfile, newProfile, saveState, STATE } from './state';
 import { getSelectedColors, stopCurrentAudio } from './game';
@@ -175,6 +176,11 @@ export function initAdventures(): void {
         if (!run || button.disabled) return;
         const color = run.rounds[run.step].options[index];
         const before = earnedStickers(book()).length;
+        const profile=getCurrentProfile();
+        run.id??=crypto.randomUUID();
+        const position=run.game==='echo'?run.found.length:0;
+        const target=run.rounds[run.step].targets[position];
+        recordPractice(profile.learning??=emptyLearning(),run.instrument,target,color,`${run.id}:${run.step}:${position}`,run.colors.length>1&&run.game!=='echo');
         const outcome = chooseAdventure(book(), run, index);
         if (outcome === 'ignored') return;
         sound(color);

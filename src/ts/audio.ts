@@ -48,6 +48,7 @@ export function getAudioFiles(instrument: string): Map<string, AudioFileInfo[]> 
 let player: HTMLAudioElement | null = null;
 let playbackId = 0;
 export function stopPlayback(): void {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel();
     playbackId++;
     if (player) {
         player.pause();

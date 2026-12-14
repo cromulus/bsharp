@@ -142,7 +142,7 @@ export function initProfileTransfer(): void {
                 canvas.hidden = false;
             }
             el('transfer-qr-help').textContent = fits
-                ? (sync ? 'Scan on the other browser and choose a profile to pair. Both browsers will keep future progress and stickers in sync. You can also paste this link into the installed web app.' : 'Scan with the other phone’s camera, then open the link and choose where to import. To receive in an installed app, paste the link in Transfer a profile there.')
+                ? (sync ? 'Scan on the other browser, request this profile, then approve it in Grown-ups → Invitations. Progress flows both ways. You can also paste this link into the installed web app.' : 'Scan with the other phone’s camera, then open the link and choose where to import. To receive in an installed app, paste the link in Transfer a profile there.')
                 : 'This full history is too large for one QR code. Copy the link or save the profile transfer file; no history has been left out.';
             status.textContent = sync ? `Ready to pair “${snapshot.profile.name}”. Close this window when finished to resume automatic sync.` : `Ready to copy “${snapshot.profile.name}”. The original profile stays on this device.`;
             el('disconnect-sync').hidden = !isPaired(Number(source.value));
@@ -197,5 +197,10 @@ export function initProfileTransfer(): void {
         void receive(() => hash.startsWith(SYNC_PREFIX) ? readPairLink(hash) : parseTransferLink(hash));
     };
     window.addEventListener('hashchange', readHash);
-    readHash();
+    const approved=localStorage.getItem('bsharp_approved_pair');
+    if(approved) {
+        const pair=JSON.parse(approved);
+        localStorage.removeItem('bsharp_approved_pair');
+        void receive(()=>readPairLink(`${location.origin}/${SYNC_PREFIX}${pair.id}.${pair.token}.${pair.key}`));
+    } else readHash();
 }

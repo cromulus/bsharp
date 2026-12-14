@@ -7,9 +7,10 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 
 const root = resolve(import.meta.dirname, '..');
+const gated=process.env.BSHARP_REQUIRE_ACCESS==='1';
 const temporary = await mkdtemp(resolve(tmpdir(), 'bsharp-sync-test-'));
 const backend = spawn('python3', [resolve(root, 'server/sync.py')], { env: {
-    ...process.env, PORT: '8081', APP_ORIGIN: 'http://localhost:8080', SYNC_DATABASE: resolve(temporary, 'sync.sqlite3'),
+    ...process.env, PORT: '8081', APP_ORIGIN: 'http://localhost:8080', SYNC_DATABASE: process.env.BSHARP_TEST_DB ?? resolve(temporary, 'sync.sqlite3'), BSHARP_REQUIRE_ACCESS: gated?'1':'0',
 }, stdio: 'inherit' });
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer(async (req, res) => {
@@ -22,6 +23,11 @@ const server = http.createServer(async (req, res) => {
         return;
     }
     try {
+        const pathname=new URL(req.url,'http://localhost').pathname;
+        if(gated && !['/access.html','/access.js'].includes(pathname)) {
+            const check=await fetch('http://127.0.0.1:8081/api/access/check',{headers:{cookie:req.headers.cookie??''}});
+            if(!check.ok){res.writeHead(302,{Location:'/access.html'});res.end();return;}
+        }
         let path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
         if (path === '/') path = '/index.html';
         const file = resolve(root, 'dist', '.' + path);

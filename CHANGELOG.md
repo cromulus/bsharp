@@ -1,5 +1,14 @@
 # Changelog
 
+## Web 2026.12.14-adventure.1
+
+- Require QR requests and inviter approval; support independent accounts and bidirectional grants for individual children.
+- Add the Missing Music Parade, three picture-based worlds, local narration, chosen prizes, and a saved collection.
+- Schedule independent first-answer reviews with pinned FSRS; reconcile concurrent offline reviews once and retain existing stickers.
+- Add bounded, opt-in OpenAI scene, joke, and image jobs; keep generation disabled pending owner configuration.
+- Add trusted owner recovery and grant revocation.
+
+
 ## Web 2026.12.14-sync.1
 
 - Keep QR-paired browser profiles synchronized, including offline progress, practice history, adventures, and stickers.

@@ -46,6 +46,7 @@ export interface SessionStats {
 }
 
 export interface Profile {
+    learning?: import('./learning').LearningBook;
     adventures?: import('./adventures').AdventureBook;
     id: number;
     name: string;

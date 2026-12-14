@@ -1,10 +1,8 @@
-# Next release
+# Next work
 
-The agreed direction is in [AI_ADVENTURES.md](AI_ADVENTURES.md) and [ACCESS_AND_SHARING.md](ACCESS_AND_SHARING.md).
-
-- Implement app-wide QR request and inviter approval, independent accounts, and bidirectional grants for individual child profiles. Test owner recovery and preserve existing local progress before enabling the gate.
-- Record durable first-answer adventure events, supported attempts, replays, and later recall. Keep sticker completion separate from learning evidence and deduplicate events across devices.
-- Add Anki-style FSRS scheduling per child and sound/task: grade eligible first answers automatically, separate correction from recall, cap each visit, and reconcile offline review events bidirectionally without duplicate interval increases. Validate scheduling with controlled-clock reference cases before connecting it to the adventure.
-- Build one short narrated adventure chapter with picture choices and existing stickers; observe whether the child can operate it and stay focused on listening.
-- Add OpenAI story/joke generation, chosen image prizes, and transparent preference memory after access, child-data eligibility, parent opt-in, and budget controls are ready.
-- Implement and validate the later single-note curriculum and no-reference checks before reporting absolute-pitch acquisition.
+- Activate OpenAI only after the owner supplies the project secret location, monthly allowance, and verified Zero Data Retention eligibility. Verify model pricing against the per-job reservation before enabling outbound API access.
+- Observe the story on the child's actual phone: independent picture navigation, audible local narration, correction, and natural stopping. Device voices are not available in every browser.
+- Add parent controls to reset entertainment preferences independently of learning history, hide individual generated scenes, and export earned artwork.
+- Extend learning evidence with replay counts, recording/task/curriculum versions, and balanced later-recall reports. Current reporting shows eligible first responses, not an absolute-pitch mastery score.
+- Implement and validate the single-note curriculum and no-reference transfer checks before reporting absolute-pitch acquisition.
+- Validate the authenticated hosted experience in the native Android wrapper before publishing another Android release; this release deploys the website and refreshes bundled assets only.

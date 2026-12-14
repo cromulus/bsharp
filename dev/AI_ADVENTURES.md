@@ -1,6 +1,10 @@
 # Personalized listening adventures
 
-Status: design for the release after persistent browser sync. OpenAI is the selected provider. No AI requests, child data transfers, or paid generation have been enabled by this document.
+Status: the first playable web implementation is 2026.12.14-adventure.1. It includes approved access, per-child sharing, FSRS scheduling, three authored worlds, local device narration, first-response records, picture prize choices, saved keepsakes, and preference ordering. Existing adventures and stickers remain available. OpenAI scene/joke and selected-image jobs are implemented but disabled pending project, budget, and child-data configuration.
+
+This document also describes the longer-term target. Single-note assessment, balanced recall reports, per-recording/replay evidence, parent preference reset, companion visual continuity, and cloud narration are not implemented. First-release authored keepsakes use themed emoji illustrations. Local speech requires an installed browser-accessible voice. The model receives a small client-computed, validated summary because normal profile sync is encrypted; it never controls the review schedule.
+
+The scheduler is pinned to ts-fsrs 5.4.2, using default parameters and deterministic scheduling without fuzz. Only independent first answers grade a scheduled review; concurrent answers to the same review slot reconcile once. Budget enforcement reserves a configurable amount per job, retains reservations after failures/deletions, and does not claim to meter the provider's actual invoice. See [WEB_OPERATIONS.md](WEB_OPERATIONS.md).
 
 ## Purpose and measures of success
 
@@ -16,7 +20,7 @@ Track three separate things:
 | Learning | First-answer accuracy per chord, actual trial counts, confusion pairs, and recall on a later visit | Choose useful review within the parent's enabled sound set; show evidence to the parent |
 | Absolute-pitch transfer | Later, independently identifying individual notes without a played reference, followed by checks with different recordings and registers | Report this separately from chord matching; add a deliberate single-note curriculum |
 
-The current adventures save completed runs and stickers, but do not save first-answer accuracy or retry counts. Classic practice does save first answers and a confusion matrix. Instrument the adventure trials before telling the LLM how well the child recognizes sounds. Never reconstruct accuracy from sticker counts. Single-note recordings and playback helpers exist, but the current game flow does not deliver a complete single-note learning or assessment stage.
+The new story and eligible existing practice save first-answer events. Echo sequence responses are recorded as supported practice, outside independent recall grading. Detailed replay counts remain future work. Never reconstruct accuracy from sticker counts. Single-note recordings and playback helpers exist, but the current game flow does not deliver a complete single-note learning or assessment stage.
 
 ## Access and sharing
 

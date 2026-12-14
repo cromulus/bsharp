@@ -1,6 +1,6 @@
 # QR access, accounts, and child-profile sharing
 
-Status: required design for the next release. The current production sync implementation does not yet enforce account invitations or app-wide access approval.
+Status: implemented for web release 2026.12.14-adventure.1. See [WEB_OPERATIONS.md](WEB_OPERATIONS.md) for owner setup and recovery. The sections below describe the access contract; offline copies cannot be retroactively erased.
 
 ## Access rule
 

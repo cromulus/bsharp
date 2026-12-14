@@ -1,3 +1,4 @@
+import { mergeLearning } from './learning';
 import { AdventureBook, AdventureRun, GAME_IDS } from './adventures';
 import { ProfileTransfer } from './transfer';
 import { SessionStats, Tally } from './types';
@@ -70,9 +71,10 @@ function adventures(base: AdventureBook | undefined, local: AdventureBook | unde
 export function mergeProgress(base: ProfileTransfer, local: ProfileTransfer, remote: ProfileTransfer): ProfileTransfer {
     const profile = clone(remote.profile);
     for (const key of Object.keys(local.profile) as (keyof typeof profile)[]) {
-        if (['stats', 'adventures', 'id'].includes(key)) continue;
+        if (['stats', 'adventures', 'learning', 'id'].includes(key)) continue;
         if (!equal(local.profile[key], base.profile[key])) (profile as any)[key] = clone(local.profile[key]);
     }
+    if (local.profile.learning || remote.profile.learning) profile.learning = mergeLearning(local.profile.learning, remote.profile.learning);
     profile.id = local.profile.id;
     const b = sessions(base), l = sessions(local), r = sessions(remote);
     const merged = new Map<string, SessionStats>();

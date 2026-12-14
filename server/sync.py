@@ -15,6 +15,8 @@ import secrets
 import sqlite3
 import threading
 import time
+import access
+import generation
 
 MAX_BODY = 4 * 1024 * 1024
 ID_PATTERN = re.compile(r'^/api/sync/([0-9a-f]{32})$')
@@ -37,7 +39,7 @@ def connect(path):
         connection.close()
 
 
-def create_server(address, database, allowed_origin='https://bsharp.cromie.org'):
+def create_server(address, database, allowed_origin='https://bsharp.cromie.org', require_access=True):
     Path(database).parent.mkdir(parents=True, exist_ok=True)
     with connect(database) as db:
         db.execute('PRAGMA journal_mode=WAL')
@@ -47,6 +49,9 @@ def create_server(address, database, allowed_origin='https://bsharp.cromie.org')
         db.execute('CREATE TABLE IF NOT EXISTS operations '
                    '(profile_id TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE, '
                    'id TEXT NOT NULL, payload_hash TEXT NOT NULL, PRIMARY KEY(profile_id, id))')
+    with connect(database) as db:
+        access.initialize(db)
+        generation.initialize(db)
     os.chmod(database, 0o600)
     creation_times = []
     creation_lock = threading.Lock()
@@ -62,7 +67,7 @@ def create_server(address, database, allowed_origin='https://bsharp.cromie.org')
             super().setup()
             self.connection.settimeout(20)
 
-        def reply(self, status, body):
+        def reply(self, status, body, headers=None):
             data = json.dumps(body, separators=(',', ':')).encode()
             self.send_response(status)
             self.send_header('Content-Type', 'application/json')
@@ -70,17 +75,18 @@ def create_server(address, database, allowed_origin='https://bsharp.cromie.org')
             self.send_header('Cache-Control', 'no-store')
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Connection', 'close')
+            for name, value in (headers or {}).items(): self.send_header(name, value)
             self.end_headers()
             self.wfile.write(data)
             self.close_connection = True
 
-        def body(self):
+        def json_body(self, limit=MAX_BODY):
             if self.headers.get('Transfer-Encoding'):
                 raise ValueError('Unsupported transfer encoding')
             if self.headers.get_content_type() != 'application/json':
                 raise ValueError('Expected JSON')
             length = int(self.headers.get('Content-Length', '0'))
-            if not 0 < length <= MAX_BODY:
+            if not 0 < length <= limit:
                 raise ValueError('Invalid request size')
             raw = self.rfile.read(length)
             if len(raw) != length:
@@ -88,6 +94,10 @@ def create_server(address, database, allowed_origin='https://bsharp.cromie.org')
             body = json.loads(raw)
             if not isinstance(body, dict):
                 raise ValueError('Expected object')
+            return body
+
+        def body(self):
+            body = self.json_body()
             data = body.get('data')
             if not isinstance(data, str) or not 0 < len(data) <= MAX_BODY - 1024:
                 raise ValueError('Invalid encrypted profile')
@@ -102,6 +112,7 @@ def create_server(address, database, allowed_origin='https://bsharp.cromie.org')
             if not 20 <= len(token) <= 100:
                 return None
             row = db.execute('SELECT * FROM profiles WHERE id=?', (match[1],)).fetchone()
+            if require_access and not access.grant(db, access.device(db,self.headers), match[1]): return None
             if row and hmac.compare_digest(row['token_hash'], digest(token)):
                 return row
             return None
@@ -114,12 +125,23 @@ def create_server(address, database, allowed_origin='https://bsharp.cromie.org')
                 self.reply(403, {'error': 'Origin not allowed'})
                 return
             try:
+                with connect(database) as db:
+                    if not require_access and self.path in ('/api/access/session','/api/access/check'):
+                        self.reply(200, {'legacy':True,'account':True,'can_invite':False,'profiles':[]}); return
+                    if access.handle(self,db,method,allowed_origin.startswith('https:')): return
+                    if generation.handle(self,db,method,connect,database): return
                 if method == 'GET' and self.path == '/api/health':
                     with connect(database) as db:
                         db.execute('SELECT 1 FROM profiles LIMIT 1').fetchone()
                     self.reply(200, {'ok': True, 'protocol': 1})
                     return
+                with connect(database) as db:
+                    current = access.device(db,self.headers)
+                    if require_access and not access.admitted(db,current):
+                        self.reply(401, {'error':'Scan an invitation QR and wait for approval.'}); return
                 if method == 'POST' and self.path == '/api/sync':
+                    if require_access and not current['account_id']:
+                        self.reply(403, {'error':'An independent account is required to create a profile.'}); return
                     body = self.body()
                     with creation_lock:
                         now = time.time()
@@ -135,6 +157,7 @@ def create_server(address, database, allowed_origin='https://bsharp.cromie.org')
                             identity, token = secrets.token_hex(16), secrets.token_urlsafe(32)
                             db.execute('INSERT INTO profiles VALUES (?, ?, 1, ?, ?)',
                                        (identity, digest(token), body['data'], int(now)))
+                            if require_access: db.execute("INSERT INTO grants VALUES (?,?,'owner',1)",(identity,current['id']))
                         creation_times.append(now)
                     self.reply(201, {'id': identity, 'token': token, 'revision': 1})
                     return
@@ -149,6 +172,11 @@ def create_server(address, database, allowed_origin='https://bsharp.cromie.org')
                     if method == 'GET':
                         self.reply(200, self.state(row))
                     elif method == 'DELETE':
+                        if require_access and not access.grant(db,current,row['id'],owner=True):
+                            self.reply(403, {'error':'Only the profile owner can delete shared progress.'}); return
+                        db.execute('DELETE FROM requests WHERE profile_id=? OR invite_hash IN (SELECT code_hash FROM invitations WHERE profile_id=?)',(row['id'],row['id']))
+                        for job in db.execute("SELECT id FROM ai_jobs WHERE profile_id=? AND kind='image'",(row['id'],)):
+                            (Path(database).parent/'media'/f"{job['id']}.png").unlink(missing_ok=True)
                         db.execute('DELETE FROM profiles WHERE id=?', (row['id'],))
                         db.commit()
                         self.reply(200, {'removed': True})
@@ -200,4 +228,5 @@ if __name__ == '__main__':
     os.umask(0o077)
     create_server(('0.0.0.0', int(os.environ.get('PORT', '8081'))),
                   os.environ.get('SYNC_DATABASE', '/data/sync.sqlite3'),
-                  os.environ.get('APP_ORIGIN', 'https://bsharp.cromie.org')).serve_forever()
+                  os.environ.get('APP_ORIGIN', 'https://bsharp.cromie.org'),
+                  require_access=os.environ.get('BSHARP_REQUIRE_ACCESS','1') != '0').serve_forever()

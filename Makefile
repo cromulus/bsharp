@@ -1,7 +1,14 @@
 .PHONY: build check clean test test-unit test-ui test-integration test-screenshot test-screenshot-update test-android-touch android-deploy android-release icons generate-audio move-downloaded-chords move-downloaded-notes convert-audio-to-mp3 play-store-screenshots agents-setup
 
-build: dist/bsharp.js dist/style.css dist/index.html dist/static
+build: dist/access.js dist/access.html dist/bsharp.js dist/style.css dist/index.html dist/static
 	node scripts/build-pwa.mjs
+
+dist/access.js: src/ts/accessPage.ts src/ts/access.ts
+	npx esbuild src/ts/accessPage.ts --bundle --outfile=dist/access.js --format=iife --target=es2020
+
+dist/access.html: src/access.html
+	mkdir -p dist
+	cp src/access.html dist/access.html
 
 dist/bsharp.js: src/ts/*.ts
 	npx esbuild src/ts/main.ts --bundle --outfile=dist/bsharp.js --format=iife --target=es2020

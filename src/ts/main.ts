@@ -1,3 +1,6 @@
+import { initJourney } from './journeyUi';
+import { verifyAccess } from './access';
+import { initAccessUi } from './accessUi';
 import { initProfileTransfer } from './transferUi';
 import { initSync, recoverSyncTransaction } from './sync';
 import { initAdventures } from './adventureUi';
@@ -167,7 +170,8 @@ document.addEventListener('click', (e) => {
     }
 }, true);
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
+    if (!await verifyAccess()) return;
     try { recoverSyncTransaction(); }
     catch {
         document.getElementById('storage-status')!.textContent = 'Progress recovery needs available browser storage. Keep this page open and free some space before reloading.';
@@ -197,6 +201,8 @@ document.addEventListener('DOMContentLoaded', function () {
     initActiveState();
     initProfileTransfer();
     initAdventures();
+    initJourney();
+    initAccessUi();
     initSync(() => {
         const current = getCurrentProfile();
         stopCurrentAudio();

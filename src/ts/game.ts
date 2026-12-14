@@ -1,3 +1,4 @@
+import { emptyLearning,recordPractice } from './learning';
 import { CHORDS_TONE, FIRST_BLACK_INDEX } from './data';
 import { AudioFileInfo } from './types';
 import { randomElem, getCurrentTimestamp } from './utils';
@@ -152,6 +153,8 @@ export function selectFlagWrapper(wrapperElem: HTMLElement): void {
 
     _EMOJI_LOCK = true;
     updateStartTimeIfNeeded();
+    const learningProfile=getCurrentProfile();
+    recordPractice(learningProfile.learning??=emptyLearning(),learningProfile.current_instrument,_CORRECT_COLOR!,chosenColor,crypto.randomUUID(),getSelectedColors().length>1);
     updateStats(_CORRECT_COLOR!, chosenColor);
     updateStatsDisplay();
 

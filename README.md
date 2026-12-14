@@ -201,7 +201,7 @@ The app listens at `http://127.0.0.1:8080`. Put your existing HTTPS reverse prox
 in front of that address. For a proxy in another container, connect it to the
 same Docker network and use `bsharp:80`. Plain HTTP on a LAN IP does **not** enable
 service workers on iOS; localhost is only an exception on the device itself.
-The web container serves static files. The private `sync` container stores
+The web container authenticates app assets through the private API. The private `sync` container stores
 encrypted profiles and idempotent operation records in SQLite on the
 `bsharp-sync` volume. Set `APP_ORIGIN` to the public HTTPS origin when deploying.
 Back up that volume using SQLite’s online backup API; do not copy a live database
@@ -240,10 +240,20 @@ The sync browser suite uses isolated Chromium and WebKit contexts and a temporar
 SQLite database. It exercises pairing, offline recovery, concurrent answers,
 shared sticker completion, and restart convergence.
 
-The next release’s OpenAI story, image, joke, and prize-preference design is in
-[AI_ADVENTURES.md](dev/AI_ADVENTURES.md). AI generation is not enabled in this release.
-The strategy centers retained pitch recognition, Anki-style spaced repetition,
-first-answer learning evidence, and a later single-note stage. The planned [access model](dev/ACCESS_AND_SHARING.md)
-requires QR requests and inviter approval for the whole app, with separate account
-invitations and bidirectional sharing of individual child profiles. That access
-gate is not yet deployed.
+Web release 2026.12.14-adventure.1 adds approved QR access, independent accounts,
+bidirectional child-profile grants, and the Missing Music Parade with FSRS reviews,
+local narration, picture choices, and saved prizes. OpenAI generation is implemented
+but disabled until the owner configures eligible data handling, a secret, and a budget.
+See [operations and owner setup](dev/WEB_OPERATIONS.md),
+[the learning design](dev/AI_ADVENTURES.md), and [access rules](dev/ACCESS_AND_SHARING.md).
+
+Run all server authorization/budget tests with:
+
+```bash
+python3 -m unittest discover -s tests -p '*service_test.py'
+npx playwright test --config tests/playwright.access.config.ts
+```
+
+The hosted release requires the API for admission. A static-only host does not
+provide approved access. Existing offline installations may retain the previous
+cached app until it updates; server APIs enforce current grants immediately.

@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'./ui',testMatch:/access\.spec\.ts/,workers:1,timeout:60000,expect:{timeout:15000},reporter:'list',use:{baseURL:'http://localhost:8080',serviceWorkers:'block'},projects:[{name:'chromium'},{name:'webkit',use:{browserName:'webkit'}}],webServer:{command:'node ../scripts/serve-sync-test.mjs',url:'http://localhost:8080/api/health',reuseExistingServer:false,env:{BSHARP_REQUIRE_ACCESS:'1',BSHARP_TEST_DB:'/tmp/bsharp-access-e2e.sqlite3'}}});
