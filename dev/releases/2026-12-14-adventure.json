@@ -1,0 +1,47 @@
+{
+  "checked_at": "2026-12-14T14:13:30.910Z",
+  "origin": "https://bsharp.cromie.org",
+  "results": [
+    {
+      "engine": "chromium",
+      "version": "2026.12.14-adventure.1",
+      "unauthenticated_asset": 302,
+      "story_completed": true,
+      "first_wrong_answer_preserved": true,
+      "selected_prize_saved_after_reload": true,
+      "parent_controls_inside_mobile_viewport": true,
+      "page_errors": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "2026.12.14-adventure.1",
+      "unauthenticated_asset": 302,
+      "story_completed": true,
+      "first_wrong_answer_preserved": true,
+      "selected_prize_saved_after_reload": true,
+      "parent_controls_inside_mobile_viewport": true,
+      "page_errors": 0
+    }
+  ],
+  "source_commit": "c5207319a148ced4ca2467c0ed839e89b1428a78",
+  "web_image": "sha256:520b1cecbe062029aaed8d10762deba348b26149b5f01361f4460d8efba9535f",
+  "sync_image": "sha256:2953addcbe7266d0a63fc980c7e5801836e9d1617970d044507f4a3c63422ca3",
+  "health": "both containers healthy",
+  "backup": "/var/lib/nmc/releases/bsharp/20261214-adventure1/rollback/",
+  "checks": {
+    "typecheck": "passed",
+    "unit_tests": 69,
+    "python_service_tests": 21,
+    "story_transfer_feedback_ui_tests": 22,
+    "approved_access_ui_tests": 6,
+    "offline_sync_ui_tests": 4,
+    "live_server_approval_and_two_way_writes": "passed with disposable profile, then deleted"
+  },
+  "ai_generation": "implemented; disabled pending owner project secret, chosen budget, verified ZDR and outbound network configuration",
+  "limitations": [
+    "Physical iPhone and child usability not yet observed",
+    "Single-note curriculum and absolute-pitch transfer assessment remain future work",
+    "Offline copies cannot be retroactively revoked",
+    "Owner setup QR issued privately; user activation not yet observed"
+  ]
+}
