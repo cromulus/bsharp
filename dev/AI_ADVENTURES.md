@@ -50,13 +50,38 @@ The story's small problems require the same listening task: find the sound that 
 - **Before the first response:** play the actual mystery recording; show equally plausible picture controls. Neither generated scenery, a character's color, narration, animation, nor a button highlight may reveal the target. Keep response positions stable in the first version. The LLM does not receive the next hidden answer.
 - **After the first response:** record that answer once. Replay the chosen and correct sounds sequentially when correction is useful, with clear visual labels. Comparisons and retries are teaching opportunities, not new successful recognition trials. Allow moving on without an endless retry loop.
 - **On a later visit:** begin with a small, balanced recall check of already introduced sounds, before labeled demonstrations. Save the initial responses separately; then provide normal correction. Replaying the mystery is allowed and recorded. Playing a labeled reference before the answer makes a trial supported practice, not independent recall.
-- **Within a practice:** preserve coverage of every enabled sound. If adaptive selection is enabled by the parent, give confusing pairs bounded extra practice using application rules. Do not let theme preferences, prize choices, or the LLM select pitches, change tuning, or introduce new chords.
+- **Within a practice:** use the spaced-review queue below for scheduled recall, with bounded additional teaching practice for confusing pairs. Preserve coverage over time; do not force every known sound into every visit. Do not let theme preferences, prize choices, or the LLM select pitches, change tuning, or introduce new chords.
 - **Between levels:** show first-response results with denominators and multiple-session coverage to the parent. A new story location can open after practice; a new musical level needs the parent's decision based on the curriculum. A perfect run with one available answer supplies no recognition evidence.
 - **Later transfer:** introduce a separate, parent-guided bridge from learned chords to individual notes and fixed spoken note names. Use picture or keyboard responses while reading is developing. Labeled teaching examples and subsequent no-reference checks remain separate. Validate existing recordings before enabling this stage; do not equate a particular recording's familiarity with pitch-class recognition.
 
 Use verified recordings for the learning task. AI generates illustrations, narration, and jokes; it does not synthesize the notes or chords being taught. No background music, musical celebration, narration, or sound effect overlaps a mystery sound or supplies a reference immediately before a recall check.
 
 The first story arc has three routes—lagoon, dinosaur garden, moon train—with the same musical practice plan. A child who picks dinosaurs repeatedly can meet new dinosaurs without being routed away from a sound he needs to practice. Keep the same companion and earned possessions across chapters.
+
+## Anki-style spaced repetition
+
+Use active recall and spaced repetition as the adventure's learning engine. Anki uses FSRS to schedule reviews from review history; its rating semantics distinguish failure (Again) from successful recall. Implement a version-pinned, tested FSRS library rather than inventing an interval formula in an LLM prompt. Start with library defaults and record the parameter version. Treat this as a scheduling approach to evaluate for BSharp's child-oriented recognition task, not proof of absolute-pitch efficacy. [Anki principles](https://docs.ankiweb.net/manual/background) · [FSRS guidance](https://docs.ankiweb.net/manual/deck-options#fsrs)
+
+Each child owns a separate collection of sound-learning items. Initially an item is a chord identity in a defined instrument/task and curriculum version. Story scenes are presentations of that item, not new cards. Later, individual-note identification and new timbres/registers receive separate evidence and scheduling; knowing a piano chord must not automatically mark a guitar sound or component note as learned. Different recordings of the same item can vary while its sound identity stays fixed.
+
+The child sees a listening adventure, with no written difficulty ratings. Apply this initial product policy automatically:
+
+| Observed response on an eligible review | Scheduling input | Child experience |
+| --- | --- | --- |
+| Correct first answer, without an answer-revealing hint or labeled reference | Good | Continue the story; the next interval comes from the scheduler |
+| Incorrect first answer | Again | Gentle comparison/correction, then an opportunity to relearn sooner |
+| Correct after correction, labeled demonstration, or an answer-revealing hint | Teaching event only | Encourage practice without treating the correction as independent recall |
+| No answer, failed audio, interrupted trial, or only one possible answer | No review grade | Retry playback, resume later, or explore; do not infer a memory failure |
+
+Replaying the unlabeled mystery sound is allowed and logged; it does not by itself reveal the answer. Do not infer Hard or Easy from response speed, number of taps, or apparent attention. Keep response-choice count and hint/reference use in the evidence, because picture-based recognition allows guessing. Review predictions are scheduling estimates, not a child's mastery score or a guarantee of retained pitch.
+
+Build a short visit from due reviews and due relearning opportunities, with newly introduced sounds only when the parent has enabled them. Spread another attempt after a miss across other sounds where practical; if the session ends first, carry it forward. The parent's session limit wins over queue size. Leave remaining reviews for later without a visible debt counter, broken streak, or punishment. If nothing is due, offer the saved collection, unscored sound exploration, or a natural finish.
+
+Keep extra listening/correction practice separate from scheduled reviews. Repeated immediate correct taps must not keep extending the long-term interval. A finished story beat can still earn its existing participation reward; neither an Again grade nor a missed day removes a sticker. The LLM can bring back a favorite dinosaur to introduce a due sound, but cannot choose its due date or make the task easier to improve engagement metrics.
+
+Persist review events, review-slot IDs, effective review times, scheduler versions, and per-item state with the child profile. Sync bidirectionally through the child's grants. Deduplicate delivery of the same event. Retain independent attempts from different devices as separate learning evidence; if they answer the same scheduled review from the same prior state while offline, reconcile that review once (Again if either valid first response failed, otherwise Good), rather than awarding two interval increases. Derive the agreed schedule deterministically from reconciled events, with validated times and explicit handling of clock errors. Never merge due dates or FSRS stability values by taking the maximum.
+
+Keep fixed balanced recall/transfer checks separate from the adaptive queue when reporting learning: otherwise a change in the mix of easy and hard items can masquerade as improvement. Inspect first-answer recall and review workload over time before tuning parameters. The LLM receives the resulting factual learning summary, never authority over the scheduler.
 
 ## Personalization and memory
 
@@ -125,7 +150,7 @@ First version: approved QR access, bidirectional profile grants, one companion, 
 Implement in this order:
 
 1. Account invitation, inviter approval, and profile-scoped device access, including existing-profile migration and revocation. This gates the whole application.
-2. Durable first-response events for adventures. Include profile/trial/event IDs, target and first choice, sound set, instrument/recording, game, reference/hint use, replays, and curriculum version. Merge events by identity across paired devices; keep two independent attempts as two trials. Corrected completion never overwrites the original response. Existing trials without this information remain unknown.
+2. Durable first-response events and Anki-style spaced scheduling for adventures. Include profile/trial/event/review-slot IDs, target and first choice, sound set, instrument/recording, game, reference/hint use, replays, effective review time, scheduler version, and curriculum version. Merge events by identity across paired devices; keep two independent attempts as two trials while reconciling shared review slots once. Corrected completion never overwrites the original response. Existing trials without this information remain unknown; do not manufacture review histories from aggregate scores or stickers.
 3. One authored, fully playable chapter to validate the listening/choice/correction/prize flow with the child. Record whether controls require adult help and whether decoration distracts from the sound. Keep this fallback even when AI is available.
 4. OpenAI narration, preference-driven prize suggestions, and generated art behind the same teaching rules, approved access, data prerequisites, and budget controls. Measure whether more willing practice comes with maintained or improved recall.
 5. Build the single-note bridge and independent transfer checks as an explicit curriculum stage. Validate that stage before making claims about achieved absolute pitch.
@@ -137,6 +162,8 @@ Acceptance should demonstrate:
 - A phone granted Child A cannot read or modify Child B. Either paired browser can update Child A, with offline edits and concurrent answers retained.
 - The same name, companion, earned art, stickers, and story resume on two paired browsers.
 - A wrong first response followed by a correct retry remains a wrong first response in learning statistics; repeat taps, reloads, and sync cannot manufacture successful trials.
+- A scheduled miss maps to Again, an independent correct first answer to Good, and teaching/playback failures to no additional review grade. Verify the adapter against the chosen FSRS library's reference cases with a controlled clock.
+- Due sounds return across visits, session limits remain enforced, and repeated correction taps cannot inflate intervals. Both paired devices converge on the same schedule after offline reviews; siblings' schedules remain independent.
 - Story art and narration do not disclose the next answer. The sound has the child's full attention during playback.
 - Parent reports distinguish supported practice, first-answer chord recognition, later recall, and individual-note checks; none use stickers as a mastery measure.
 - Actual game performance reaches the narrator without giving it control over scores.
