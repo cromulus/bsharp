@@ -1,0 +1,40 @@
+{
+  "release": "2026.12.14-sync.1",
+  "url": "https://bsharp.cromie.org",
+  "verified_at": "2026-12-14T05:19:06.772058+00:00",
+  "source_commit": "f1ce466d772ff21ba253c6bc4ef110301003cf23",
+  "source_archive_sha256": "9919e2c14a99352c9f84daa9f49b297812774344d7b3f79d76d3c80417ddd0aa",
+  "images": {
+    "web": "sha256:94ad9758c76061797dec0a891118a53cfb535e008dd014e8edda614cae56cd59",
+    "sync": "sha256:183974b92666b2f38d919dd6d6cd39b6bec369c957ccd708cf9596aa58eb4a55"
+  },
+  "served_asset_sha256": {
+    "index.html": "98b8e49ac9f143ea4565e35d11bdea9bb737c457c68ab02c81a7d0ffa89c330c",
+    "bsharp.js": "3683e7624c5390f9d0ec6b750bf01bc8aa86007b4339d46ebbf6190969f9f9a0",
+    "style.css": "20d2e2b796e8380aa5c20f1df7bb7f05ab5462d3adce659cded6615a8eb52948",
+    "sw.js": "6b16956fed89f08094d5e0d732469ec49bd68111893e1a6897cc9d914e9b833d",
+    "static/release.json": "0d9fcbc750e34a7f464ea85d831a093c2e523e23d37499094e5f88a1e33aa99f"
+  },
+  "checks": {
+    "typecheck": "passed",
+    "unit_tests": 65,
+    "service_tests": 4,
+    "local_sync_browser_tests": 4,
+    "engines": [
+      "Chromium",
+      "WebKit"
+    ],
+    "android_assets": "rebuilt and matched local dist",
+    "served_assets": "matched release image",
+    "staged_authentication_and_conflicts": "passed",
+    "live_authentication_and_conflicts": "passed",
+    "live_sync_browser_tests": 4,
+    "live_disposable_pairings": "removed after tests",
+    "deployment_status": "done",
+    "container_health": {
+      "web": "healthy",
+      "sync": "healthy"
+    }
+  },
+  "ai_generation_enabled": false
+}
