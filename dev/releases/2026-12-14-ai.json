@@ -1,0 +1,79 @@
+{
+  "release": "2026.12.14-adventure.2",
+  "origin": "https://bsharp.cromie.org",
+  "source_commit": "8b37a1331dfc2d7add35114f169c8ab4064565f0",
+  "web_image": "sha256:9d65d84f6b8c2494d7bb6891888312d43314a1d096d8438896bd9148cf393afe",
+  "sync_image": "sha256:56559c21ba466b2c3f4f173daa5bc7519e60173734f8662de1cc254493f465b1",
+  "zdr": "Owner confirmed project Zero Data Retention; endpoint eligibility checked against official documentation. Account settings were not independently inspected.",
+  "secret": "Existing Dokploy OPENAI_API_TOKEN mapped to backend OPENAI_API_KEY; never committed or exposed to browser.",
+  "monthly_app_allowance_cents": 5000,
+  "scene_image_reserve_cents": 100,
+  "speech_reserve_cents": 10,
+  "models": {
+    "scene": "gpt-6.3-astra",
+    "image": "gpt-image-2.5-flare",
+    "voice": "gpt-realtime-2.1-mini",
+    "speaker": "marin"
+  },
+  "verification": {
+    "typecheck": "passed",
+    "unit_tests": 69,
+    "service_tests": 29,
+    "focused_voice_ui_tests": 4,
+    "audio_adventure_regression_tests": 12,
+    "live_scene_image": {
+      "config": {
+        "available": true,
+        "budget_cents": 5000,
+        "reserve_cents": 100
+      },
+      "results": [
+        {
+          "kind": "scene",
+          "status": "done",
+          "result": {
+            "intro": "Hello, Test Listener! A little dinosaur in a floppy hat needs your help finding the lost tunes for the Missing Music Parade!",
+            "joke": "Why did the dinosaur wear socks on its tail? It ran out of feet!"
+          }
+        },
+        {
+          "kind": "image",
+          "status": "done",
+          "private_image_bytes": 1814252
+        }
+      ],
+      "checked_at": "2026-12-14T15:11:38Z"
+    },
+    "live_speech": {
+      "model": "gpt-realtime-2.1-mini",
+      "voice": "marin",
+      "wav_bytes": 235244,
+      "authenticated_media": 200,
+      "anonymous_media": 401,
+      "duplicate_reused": true,
+      "monthly_allowance_cents": 5000,
+      "checked_at": "2026-12-14T15:19:07Z"
+    },
+    "live_browser": [
+      {
+        "engine": "chromium",
+        "openai_audio_played": true,
+        "chord_takes_priority": true,
+        "replay_without_new_job": true
+      },
+      {
+        "engine": "webkit",
+        "openai_audio_played": true,
+        "chord_takes_priority": true,
+        "replay_without_new_job": true
+      }
+    ]
+  },
+  "cleanup": "Two fictional profiles and generated media deleted, verification sessions revoked. Durable reservations retained.",
+  "backup": "/var/lib/nmc/releases/bsharp/20261214-ai1/rollback/",
+  "limitations": [
+    "Actual phone audio quality and child usability remain user-observed checks",
+    "Parent opt-in remains per child",
+    "Application allowance uses conservative reservations, not provider invoice reconciliation"
+  ]
+}
