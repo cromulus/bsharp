@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-14T14:13:30.910Z",
+  "checked_at": "2026-12-14T14:20:28.718Z",
   "origin": "https://bsharp.cromie.org",
   "results": [
     {
@@ -10,7 +10,9 @@
       "first_wrong_answer_preserved": true,
       "selected_prize_saved_after_reload": true,
       "parent_controls_inside_mobile_viewport": true,
-      "page_errors": 0
+      "page_errors": 0,
+      "approved_offline_cache": true,
+      "public_upgrade_worker": 200
     },
     {
       "engine": "webkit",
@@ -20,11 +22,13 @@
       "first_wrong_answer_preserved": true,
       "selected_prize_saved_after_reload": true,
       "parent_controls_inside_mobile_viewport": true,
-      "page_errors": 0
+      "page_errors": 0,
+      "approved_offline_cache": true,
+      "public_upgrade_worker": 200
     }
   ],
-  "source_commit": "c5207319a148ced4ca2467c0ed839e89b1428a78",
-  "web_image": "sha256:520b1cecbe062029aaed8d10762deba348b26149b5f01361f4460d8efba9535f",
+  "source_commit": "75b9e99025bdf09dba228c76d8911eabe301a4d2",
+  "web_image": "sha256:f163a09e7468bf6815ad251fbf8a5cadf999a58bd79489ddf08637dad7687676",
   "sync_image": "sha256:2953addcbe7266d0a63fc980c7e5801836e9d1617970d044507f4a3c63422ca3",
   "health": "both containers healthy",
   "backup": "/var/lib/nmc/releases/bsharp/20261214-adventure1/rollback/",
@@ -35,7 +39,9 @@
     "story_transfer_feedback_ui_tests": 22,
     "approved_access_ui_tests": 6,
     "offline_sync_ui_tests": 4,
-    "live_server_approval_and_two_way_writes": "passed with disposable profile, then deleted"
+    "live_server_approval_and_two_way_writes": "passed with disposable profile, then deleted",
+    "installed_app_approval_migration_tests": 2,
+    "cold_offline_audio_tests": 2
   },
   "ai_generation": "implemented; disabled pending owner project secret, chosen budget, verified ZDR and outbound network configuration",
   "limitations": [
@@ -43,5 +49,7 @@
     "Single-note curriculum and absolute-pitch transfer assessment remain future work",
     "Offline copies cannot be retroactively revoked",
     "Owner setup QR issued privately; user activation not yet observed"
-  ]
+  ],
+  "upgrade": "Old installed releases need one refresh after the replacement service worker activates. Local profiles are retained; approval URLs bypass the offline app cache.",
+  "verification_note": "One disposable API check was interrupted during web-container replacement. It was rerun successfully after deployment; its temporary profile and sessions were removed."
 }
