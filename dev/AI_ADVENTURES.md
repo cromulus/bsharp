@@ -2,6 +2,28 @@
 
 Status: design for the release after persistent browser sync. OpenAI is the selected provider. No AI requests, child data transfers, or paid generation have been enabled by this document.
 
+## Purpose and measures of success
+
+The goal is learning absolute pitch: recognizing a pitch without an external reference. The adventure should help the child willingly return to focused listening, build stable sound identities, and remember them between visits. Optimize for retained learning and comfortable practice, not time in the app or images generated.
+
+Chord/color identification is the current teaching task. Completing it is not sufficient evidence that the child can identify individual notes. Sakakibara's longitudinal CIM report included gradual chord learning, maintenance, and separate single-tone assessment. It supports using a structured curriculum as our starting point; it does not establish that BSharp or an AI adventure produces the same result. [Study](https://www.ganbar.us/documents/sakakibara_2012_chord_identification.pdf)
+
+Track three separate things:
+
+| Measure | Evidence | Product response |
+| --- | --- | --- |
+| Practice participation | Heard the mystery sound and made a first choice | Advance the story and retain earned stickers, including after mistakes |
+| Learning | First-answer accuracy per chord, actual trial counts, confusion pairs, and recall on a later visit | Choose useful review within the parent's enabled sound set; show evidence to the parent |
+| Absolute-pitch transfer | Later, independently identifying individual notes without a played reference, followed by checks with different recordings and registers | Report this separately from chord matching; add a deliberate single-note curriculum |
+
+The current adventures save completed runs and stickers, but do not save first-answer accuracy or retry counts. Classic practice does save first answers and a confusion matrix. Instrument the adventure trials before telling the LLM how well the child recognizes sounds. Never reconstruct accuracy from sticker counts. Single-note recordings and playback helpers exist, but the current game flow does not deliver a complete single-note learning or assessment stage.
+
+## Access and sharing
+
+Access to **all of BSharp** requires a QR invitation or an approved QR profile pairing. This applies to ordinary practice as well as AI features. Scanning is a request; approval is required. A new-account invitation and a profile-sync grant are distinct permissions.
+
+Sync is always bidirectional and scoped to an individual child profile. A parent can share Child A with one phone and Child B with another, without sharing either sibling's data or the parent's account authority. Each shared profile carries its own practice, settings, story, preferences, stickers, and prizes. See [ACCESS_AND_SHARING.md](ACCESS_AND_SHARING.md) for the account, approval, and device flows.
+
 ## Experience
 
 A child who is still learning to read should be able to choose a companion, hear a short story, play a listening game, and choose a prize using pictures and spoken prompts. Existing stickers remain permanent possessions. Generated art, jokes, and recurring characters give those possessions a place in an ongoing adventure.
@@ -13,11 +35,28 @@ Example chapter:
 1. The companion greets the player by their chosen name and gives a one-sentence recap.
 2. Two large illustrated choices ask where to go. Each choice has a speaker button.
 3. A 10–20 second scene introduces a small problem: "The dinosaur's trumpet is making bubble sounds! Can you help?"
-4. A short listening game uses the parent's current instrument and selected colors. A visual demonstration explains the action. Narration pauses completely during chord playback.
+4. A short listening game uses the parent's current instrument and selected colors. A visual demonstration explains the action. Narration pauses completely during chord playback. Five trials make a small story beat; repeat beats only within the parent's practice target, then finish the chapter. Five trials are a starting interaction design, not a claim of sufficient training dosage.
 5. Finishing the game moves the story forward. Mistakes receive another demonstration and an encouraging retry; the story never declares that the child failed.
 6. The child chooses one of three pictured prizes: a sticker, a silly character accessory, or a special picture. A familiar preference, a variation, and something new make up the choices.
 7. The companion tells a short optional joke. The child can tap "again" or skip, using picture controls.
 8. A closing scene saves the chapter and offers a natural stopping point. The next visit resumes the same world and companion.
+
+Keep the opening to roughly one short spoken sentence and a picture choice. Most of a visit should consist of listening and answering. Save the joke and prize choice for the chapter ending; a wrong answer must not trigger a more elaborate reward than a correct one. Children can always stop and resume. Browsing an earned collection never requires another practice session.
+
+## Teaching inside the story
+
+The story's small problems require the same listening task: find the sound that opens the train door, deliver the requested treat, or help a creature recognize its call. Its scenery can change while the underlying chord/color associations remain stable.
+
+- **Before the first response:** play the actual mystery recording; show equally plausible picture controls. Neither generated scenery, a character's color, narration, animation, nor a button highlight may reveal the target. Keep response positions stable in the first version. The LLM does not receive the next hidden answer.
+- **After the first response:** record that answer once. Replay the chosen and correct sounds sequentially when correction is useful, with clear visual labels. Comparisons and retries are teaching opportunities, not new successful recognition trials. Allow moving on without an endless retry loop.
+- **On a later visit:** begin with a small, balanced recall check of already introduced sounds, before labeled demonstrations. Save the initial responses separately; then provide normal correction. Replaying the mystery is allowed and recorded. Playing a labeled reference before the answer makes a trial supported practice, not independent recall.
+- **Within a practice:** preserve coverage of every enabled sound. If adaptive selection is enabled by the parent, give confusing pairs bounded extra practice using application rules. Do not let theme preferences, prize choices, or the LLM select pitches, change tuning, or introduce new chords.
+- **Between levels:** show first-response results with denominators and multiple-session coverage to the parent. A new story location can open after practice; a new musical level needs the parent's decision based on the curriculum. A perfect run with one available answer supplies no recognition evidence.
+- **Later transfer:** introduce a separate, parent-guided bridge from learned chords to individual notes and fixed spoken note names. Use picture or keyboard responses while reading is developing. Labeled teaching examples and subsequent no-reference checks remain separate. Validate existing recordings before enabling this stage; do not equate a particular recording's familiarity with pitch-class recognition.
+
+Use verified recordings for the learning task. AI generates illustrations, narration, and jokes; it does not synthesize the notes or chords being taught. No background music, musical celebration, narration, or sound effect overlaps a mystery sound or supplies a reference immediately before a recall check.
+
+The first story arc has three routes—lagoon, dinosaur garden, moon train—with the same musical practice plan. A child who picks dinosaurs repeatedly can meet new dinosaurs without being routed away from a sound he needs to practice. Keep the same companion and earned possessions across chapters.
 
 ## Personalization and memory
 
@@ -29,9 +68,15 @@ Keep explicit facts and observed choices in the application database, with a par
 - Preference events: which options were shown, which was selected, what was replayed, and what was explicitly rejected. Do not treat a skipped item as a dislike.
 - Collection: existing stickers plus immutable generated prize IDs and their image/audio assets.
 
+Keep learning memory and entertainment preferences separate. "Often confuses red and yellow" belongs to the deterministic teaching summary. "Chose dinosaurs in three of four offered prize sets" belongs to preferences. Neither observation licenses the model to infer ability, motivation, or mood. Unknown performance stays unknown.
+
 Start with transparent preference counts and recent choices; no model fine-tuning is needed. Choosing dinosaurs often should produce more dinosaur options without eliminating trains, robots, or surprises. Parents can remove a preference. Do not infer the child's mood, diagnoses, intelligence, or family circumstances from play behavior.
 
 The narrator receives a compact, current context assembled by the server. A generated summary can help continuity but cannot replace saved choices, scores, or reward records.
+
+For each request, supply only the approved name, companion/story facts, selected interests, the completed practice summary, and a small set of allowed factual praise statements. For example, the app can permit "You listened again" only if a replay was recorded. The model chooses wording and a scene within that context. A child hears a useful response, not an accuracy report.
+
+For prize recommendations, start with one familiar interest, one variation, and one new option. Store which pictures were offered as well as the choice, so a repeatedly offered dinosaur is not mistaken for an unlimited preference. Generate the selected prize once, keep it permanently, and reuse its visual identity in later chapters. No endless reroll button or escalating prize rarity for longer sessions.
 
 ## Game authority
 
@@ -45,11 +90,11 @@ The application owns scoring, progression, reward eligibility, difficulty, and t
 
 ## Architecture
 
-Use the shared profile identity introduced by browser sync. Store story state and choice events alongside that profile; store generated media separately with authenticated access. The browser holds no OpenAI API key.
+Use an authenticated account/device session and an explicit grant to the shared child profile. A browser-sync capability alone is not an account or authorization to call OpenAI. Store story state and choice events alongside that profile; store generated media separately with profile-authorized access. The browser holds no OpenAI API key.
 
 The sync service cannot read the encrypted profile. The browser must explicitly send the small, parent-approved personalization context to the adventure controller when AI is enabled; a pairing token alone does not grant that controller the decryption key. Keep this separate from ordinary encrypted sync.
 
-1. A server-side adventure controller reads validated game results and saved choices.
+1. A server-side adventure controller checks the session, current profile grant, invitation approval, AI opt-in, and spend allowance, then reads validated game results and saved choices. Workers recheck authorization immediately before making a paid request.
 2. The Responses API returns a structured scene: narration, two or three choices, an approved game reference, a joke, and image briefs. Validate IDs, length limits, allowed themes, and the scene's references before saving it. [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 3. A background worker generates an illustration or selected prize. The Image API fits individual illustrations; image edits can reuse a saved companion reference for visual continuity. Choose the exact supported image model at implementation time. [Image generation](https://developers.openai.com/api/docs/guides/image-generation)
 4. A narration adapter produces spoken scenes and choices, caches completed audio, and supports replay. Current OpenAI documentation directs new speech work toward Realtime; the older speech models have a January 6, 2027 shutdown date. Verify the selected workflow before implementation. Clearly identify the companion's voice as generated. [Speech guidance](https://developers.openai.com/api/docs/guides/text-to-speech)
@@ -75,12 +120,25 @@ If two browsers make different story choices while offline, keep both completed 
 
 ## First implementation and acceptance
 
-First version: one companion, the Missing Music Parade story, three routes, short narrated chapters, two picture choices per scene, three prize choices, simple preference memory, existing stickers, and saved generated illustrations. Exclude microphone conversations and open-ended child prompts initially.
+First version: approved QR access, bidirectional profile grants, one companion, the Missing Music Parade story, three routes, short narrated chapters, two picture choices per scene, three prize choices, simple preference memory, existing stickers, and saved generated illustrations. Exclude microphone conversations and open-ended child prompts initially.
+
+Implement in this order:
+
+1. Account invitation, inviter approval, and profile-scoped device access, including existing-profile migration and revocation. This gates the whole application.
+2. Durable first-response events for adventures. Include profile/trial/event IDs, target and first choice, sound set, instrument/recording, game, reference/hint use, replays, and curriculum version. Merge events by identity across paired devices; keep two independent attempts as two trials. Corrected completion never overwrites the original response. Existing trials without this information remain unknown.
+3. One authored, fully playable chapter to validate the listening/choice/correction/prize flow with the child. Record whether controls require adult help and whether decoration distracts from the sound. Keep this fallback even when AI is available.
+4. OpenAI narration, preference-driven prize suggestions, and generated art behind the same teaching rules, approved access, data prerequisites, and budget controls. Measure whether more willing practice comes with maintained or improved recall.
+5. Build the single-note bridge and independent transfer checks as an explicit curriculum stage. Validate that stage before making claims about achieved absolute pitch.
 
 Acceptance should demonstrate:
 
 - A child can start, replay instructions, choose, finish, and see a prize without reading.
+- A rejected or pending QR request cannot open practice or invoke generation; an approved invitation creates a separate account without copying the inviter's profiles.
+- A phone granted Child A cannot read or modify Child B. Either paired browser can update Child A, with offline edits and concurrent answers retained.
 - The same name, companion, earned art, stickers, and story resume on two paired browsers.
+- A wrong first response followed by a correct retry remains a wrong first response in learning statistics; repeat taps, reloads, and sync cannot manufacture successful trials.
+- Story art and narration do not disclose the next answer. The sound has the child's full attention during playback.
+- Parent reports distinguish supported practice, first-answer chord recognition, later recall, and individual-note checks; none use stickers as a mastery measure.
 - Actual game performance reaches the narrator without giving it control over scores.
 - Repeated choices change future options while leaving some variety.
 - Duplicate requests, offline play, generation failure, and concurrent browsers preserve earned rewards.

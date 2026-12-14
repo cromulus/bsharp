@@ -242,3 +242,8 @@ shared sticker completion, and restart convergence.
 
 The next release’s OpenAI story, image, joke, and prize-preference design is in
 [AI_ADVENTURES.md](dev/AI_ADVENTURES.md). AI generation is not enabled in this release.
+The strategy centers retained pitch recognition, first-answer learning evidence,
+and a later single-note stage. The planned [access model](dev/ACCESS_AND_SHARING.md)
+requires QR requests and inviter approval for the whole app, with separate account
+invitations and bidirectional sharing of individual child profiles. That access
+gate is not yet deployed.
