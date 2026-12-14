@@ -128,10 +128,11 @@ body:not(.gentle-hints) #adventure-dialog .reward-sticker { animation: none; }
     #adventure-dialog .adventure-play-heading h1 { font-size: 30px; }
     #adventure-dialog #adventure-feedback { font-size: 13px; }
     #adventure-result { min-height: calc(100dvh - 90px); }
-    #open-adventures { margin-left: 8px; padding: 8px 10px; font-size: 11px; }
+    .brand-name { display: none; }
+    #open-adventures, #open-journey { margin-left: 8px; padding: 8px 10px; font-size: 11px; }
 }
 @media (max-width: 380px) {
-    #open-adventures { flex-direction: column; gap: 0; font-size: 9px; padding: 4px 8px; }
+    #open-adventures, #open-journey { flex-direction: column; gap: 0; font-size: 9px; padding: 4px 8px; }
     #hamburger-link { padding: 8px; }
     #adventure-dialog .adventure-choice .choice-shape { width: 66px; height: 66px; }
     #adventure-board { grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); }
