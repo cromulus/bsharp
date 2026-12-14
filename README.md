@@ -242,8 +242,8 @@ shared sticker completion, and restart convergence.
 
 Web release 2026.12.14-adventure.1 adds approved QR access, independent accounts,
 bidirectional child-profile grants, and the Missing Music Parade with FSRS reviews,
-local narration, picture choices, and saved prizes. OpenAI generation is implemented
-but disabled until the owner configures eligible data handling, a secret, and a budget.
+OpenAI narration, picture choices, and saved prizes. OpenAI story, joke, image, and Marin narration generation is enabled on production
+for profiles with parent opt-in, with a $50/month application allowance.
 See [operations and owner setup](dev/WEB_OPERATIONS.md),
 [the learning design](dev/AI_ADVENTURES.md), and [access rules](dev/ACCESS_AND_SHARING.md).
 

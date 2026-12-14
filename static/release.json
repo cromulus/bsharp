@@ -1,1 +1,1 @@
-{"version":"2026.12.14-adventure.1","features":["approved-qr-access","profile-grants","bidirectional-sync","fsrs","listening-story","keepsakes"],"ai_adventures":"provider-ready-disabled-until-configured"}
+{"version":"2026.12.14-adventure.2","features":["approved-qr-access","profile-grants","bidirectional-sync","fsrs","listening-story","keepsakes","openai-narration"],"ai_adventures":"server-configured-profile-opt-in"}

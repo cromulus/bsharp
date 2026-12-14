@@ -175,8 +175,9 @@ def create_server(address, database, allowed_origin='https://bsharp.cromie.org',
                         if require_access and not access.grant(db,current,row['id'],owner=True):
                             self.reply(403, {'error':'Only the profile owner can delete shared progress.'}); return
                         db.execute('DELETE FROM requests WHERE profile_id=? OR invite_hash IN (SELECT code_hash FROM invitations WHERE profile_id=?)',(row['id'],row['id']))
-                        for job in db.execute("SELECT id FROM ai_jobs WHERE profile_id=? AND kind='image'",(row['id'],)):
+                        for job in db.execute("SELECT id FROM ai_jobs WHERE profile_id=? AND kind IN ('image','speech')",(row['id'],)):
                             (Path(database).parent/'media'/f"{job['id']}.png").unlink(missing_ok=True)
+                            (Path(database).parent/'media'/f"{job['id']}.wav").unlink(missing_ok=True)
                         db.execute('DELETE FROM profiles WHERE id=?', (row['id'],))
                         db.commit()
                         self.reply(200, {'removed': True})

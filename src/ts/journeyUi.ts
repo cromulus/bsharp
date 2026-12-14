@@ -1,3 +1,4 @@
+import { speakNarration,warmNarration } from './narration';
 import { getCurrentProfile,saveState,STATE } from './state';
 import { stopCurrentAudio,getSelectedColors } from './game';
 import { getAudioFiles,audioFileElem,playMedia } from './audio';
@@ -11,15 +12,8 @@ const WORLD:Record<Theme,{name:string;icon:string;intro:string;joke:string}>={
 };
 const COLORS:Record<string,string>={red:'#f44336',yellow:'#ffe34b',blue:'#3278e8',black:'#252936',green:'#35ad67',orange:'#ff933b',purple:'#9859ce',pink:'#f68fb8',brown:'#9d6243',gray:'#929ca7',tan:'#d6b788',lightgreen:'#b4e495',lightpurple:'#d4b7f3',skyblue:'#8ddcf4'};
 const PRIZES={sticker:{icon:'⭐',name:'Parade sticker'},hat:{icon:'🎩',name:'Silly hat'},picture:{icon:'🖼️',name:'My picture'}};
-export function quietNarration():void { if('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel(); }
-function speak(text:string):void {
-    stopCurrentAudio();quietNarration();
-    if(!('speechSynthesis' in window))return;
-    // Only installed device voices: names and story text are not sent to a cloud speech service.
-    const voices=speechSynthesis.getVoices().filter(v=>v.localService);
-    const voice=voices.find(v=>v.lang.startsWith('en'))??voices[0];if(!voice)return;
-    const utterance=new SpeechSynthesisUtterance(text);utterance.voice=voice;utterance.rate=.87;speechSynthesis.speak(utterance);
-}
+export function quietNarration():void { stopCurrentAudio(); }
+function speak(text:string):void { speakNarration(text); }
 export function initJourney():void {
     const dialog=document.getElementById('journey-dialog') as HTMLDialogElement;
     const hub=document.getElementById('journey-hub')!,play=document.getElementById('journey-play')!,prizes=document.getElementById('journey-prizes')!,earned=document.getElementById('journey-earned')!;
@@ -93,7 +87,12 @@ export function initJourney():void {
             const id=b.run.id,profileId=getCurrentProfile().id;
             void job('scene',id,theme).then(result=>{
                 const profile=STATE.profiles[profileId];
-                if(result&&profile?.learning?.run?.id===id) {profile.learning.run.intro=result.intro;profile.learning.run.joke=result.joke;save();}
+                if(result&&profile?.learning?.run?.id===id) {
+                    profile.learning.run.intro=result.intro;profile.learning.run.joke=result.joke;save();
+                    if(getCurrentProfile().id===profileId && dialog.open && !play.hidden) {
+                        intro.textContent=result.intro;void warmNarration(result.intro);
+                    }
+                }
             }).catch(()=>{});
         }
         title.textContent=WORLD[b.run.theme].name;character.textContent=WORLD[b.run.theme].icon;

@@ -1,5 +1,12 @@
 # Changelog
 
+## Web 2026.12.14-adventure.2
+
+- Activate OpenAI stories, jokes, and chosen image prizes with a $50/month application allowance and parent opt-in.
+- Replace device speech with cached OpenAI Marin narration; prevent late voice playback from interrupting chords.
+- Show generated story openings as soon as they arrive.
+
+
 ## Web 2026.12.14-adventure.1
 
 - Require QR requests and inviter approval; support independent accounts and bidirectional grants for individual children.

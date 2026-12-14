@@ -104,3 +104,40 @@ test.describe('installed app approval migration',()=>{
         } finally {await unlink(legacy);}
     });
 });
+
+test('a generated opening appears in the current story without restarting its listening trial',async({page})=>{
+    await owner(page);await createProfile(page,'Fictional Listener');await openProfilePanel(page);
+    await page.locator('#open-access').click();await page.locator('#ai-enabled').check();
+    await expect(page.locator('#ai-config-status')).toContainText('Personalization enabled');
+    await page.locator('#close-access').click();await page.locator('#hamburger-link').click({force:true});
+    await page.route('**/api/ai/job',route=>route.fulfill({json:{id:'fictional-scene',status:'done',result:{intro:'Fictional Listener, the dinosaur parade is ready for your help!',joke:'A tiny dinosaur wore a giant hat.'}}}));
+    await page.locator('#open-journey').click();await page.locator('[data-theme="dinosaur"]').click();
+    await expect(page.locator('#journey-intro')).toHaveText('Fictional Listener, the dinosaur parade is ready for your help!');
+    await expect(page.locator('#journey-play')).toBeVisible();
+    const book=await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('bsharp_state')!);return s.profiles[s.current_profile].learning;});
+    expect(book.events).toHaveLength(0);expect(book.run.trials).toHaveLength(0);
+});
+
+test('late OpenAI narration cannot interrupt a chord and a replay uses cached audio',async({page})=>{
+    await page.addInitScript(()=>{
+        (window as any).playedSources=[];
+        HTMLMediaElement.prototype.play=function(){(window as any).playedSources.push(this.src);return Promise.resolve();};
+    });
+    await owner(page);await createProfile(page,'Voice Listener');await openProfilePanel(page);
+    await page.locator('#open-access').click();await page.locator('#ai-enabled').check();await expect(page.locator('#ai-config-status')).toContainText('Personalization enabled');
+    await page.locator('#close-access').click();await page.locator('#hamburger-link').click({force:true});
+    let completed=false,speechRequests=0,mediaFetched=false;
+    await page.route('**/api/ai/job',route=>{
+        if(route.request().postDataJSON().kind==='speech'){speechRequests++;return route.fulfill({json:{id:'voice-test',status:'running'}});}
+        return route.fulfill({json:{status:'unavailable'}});
+    });
+    await page.route('**/api/ai/job/voice-test',route=>route.fulfill({json:completed?{id:'voice-test',status:'done',result:{audio:'voice-test'}}:{id:'voice-test',status:'running'}}));
+    await page.route('**/api/ai/media/voice-test',route=>{mediaFetched=true;return route.fulfill({contentType:'audio/wav',body:Buffer.from('cached-voice-test')});});
+    await page.locator('#open-journey').click();await page.locator('[data-theme="dinosaur"]').click();await expect.poll(()=>speechRequests).toBe(1);
+    await page.locator('#journey-listen').click();completed=true;await expect.poll(()=>mediaFetched).toBe(true);
+    await page.waitForTimeout(100);
+    expect(await page.evaluate(()=>(window as any).playedSources.some((s:string)=>s.startsWith('blob:')))).toBe(false);
+    await page.locator('#journey-speak').click();
+    await expect.poll(()=>page.evaluate(()=>(window as any).playedSources.some((s:string)=>s.startsWith('blob:')))).toBe(true);
+    expect(speechRequests).toBe(1);
+});

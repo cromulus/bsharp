@@ -38,6 +38,10 @@ def moderate(content):
     if not result.get('results') or any(r.get('flagged',True) for r in result['results']): raise ValueError('Content unavailable')
 
 def generate(body,media_path):
+    if body['kind']=='speech':
+        import narration
+        moderate(body['text'])
+        return narration.synthesize(body['text'],media_path.with_suffix('.wav'))
     if body['kind']=='scene':
         schema={'type':'object','properties':{'intro':{'type':'string'},'joke':{'type':'string'}},'required':['intro','joke'],'additionalProperties':False}
         context={k:body[k] for k in ('name','theme','summary','preferences')}
@@ -64,7 +68,7 @@ def handle(h,db,method,connect,database,provider=generate):
     try:
         access.require(access.admitted(db,d),401)
         if method=='GET' and h.path=='/api/ai/config':
-            enabled,budget,reserve=configuration();h.reply(200,{'available':enabled,'budget_cents':budget,'reserve_cents':reserve});return True
+            enabled,budget,reserve=configuration();h.reply(200,{'available':enabled,'budget_cents':budget,'reserve_cents':reserve,'speech_reserve_cents':max(10,reserve//10)});return True
         if method=='GET' and h.path.startswith('/api/ai/settings/'):
             p=h.path.rsplit('/',1)[-1];access.require(access.grant(db,d,p),404)
             row=db.execute('SELECT enabled FROM ai_settings WHERE profile_id=?',(p,)).fetchone()
@@ -74,11 +78,12 @@ def handle(h,db,method,connect,database,provider=generate):
             db.execute('INSERT INTO ai_settings VALUES (?,?) ON CONFLICT(profile_id) DO UPDATE SET enabled=excluded.enabled',(p,int(b.get('enabled') is True)));db.commit();h.reply(200,{'enabled':b.get('enabled') is True});return True
         if method=='GET' and h.path.startswith('/api/ai/media/'):
             identity=h.path.rsplit('/',1)[-1]
-            row=db.execute("SELECT * FROM ai_jobs WHERE id=? AND kind='image' AND status='done'",(identity,)).fetchone()
+            row=db.execute("SELECT * FROM ai_jobs WHERE id=? AND kind IN ('image','speech') AND status='done'",(identity,)).fetchone()
             access.require(row and access.grant(db,d,row['profile_id']),404,'Image unavailable.')
-            path=Path(database).parent/'media'/f'{identity}.png'
+            speech=row['kind']=='speech'
+            path=Path(database).parent/'media'/f'{identity}{".wav" if speech else ".png"}'
             if not path.is_file():raise access.AccessError(404,'Image unavailable.')
-            raw=path.read_bytes();h.send_response(200);h.send_header('Content-Type','image/png');h.send_header('Cache-Control','private, no-store');h.send_header('Content-Length',str(len(raw)));h.end_headers();h.wfile.write(raw);return True
+            raw=path.read_bytes();h.send_response(200);h.send_header('Content-Type','audio/wav' if speech else 'image/png');h.send_header('Cache-Control','private, no-store');h.send_header('Content-Length',str(len(raw)));h.end_headers();h.wfile.write(raw);return True
         if method=='GET' and h.path.startswith('/api/ai/job/'):
             row=db.execute('SELECT * FROM ai_jobs WHERE id=?',(h.path.rsplit('/',1)[-1],)).fetchone()
             access.require(row and access.grant(db,d,row['profile_id']),404,'Job unavailable.')
@@ -89,10 +94,18 @@ def handle(h,db,method,connect,database,provider=generate):
             setting=db.execute('SELECT enabled FROM ai_settings WHERE profile_id=?',(profile,)).fetchone()
             if not ready or not setting or not setting['enabled']:
                 h.reply(200,{'status':'unavailable'});return True
-            access.require(b.get('theme') in THEMES and b.get('kind') in ('scene','image'),400,'Invalid scene request.')
+            access.require(b.get('kind') in ('scene','image','speech'),400,'Invalid generation request.')
+            if b['kind']=='speech':
+                line=b.get('text');access.require(isinstance(line,str) and 1<=len(line.strip())<=500 and '<' not in line and 'http' not in line.lower(),400,'Invalid narration.')
+                b['text']=line.strip()
+                # Replays and identical lines across chapters share a single job.
+                import narration
+                b['chapter']='speech-'+hashlib.sha256((narration.MODEL+':'+narration.VOICE+':'+b['text']).encode()).hexdigest()
+                reserve=max(10,reserve//10)
+            else: access.require(b.get('theme') in THEMES,400,'Invalid scene request.')
             chapter=b.get('chapter','');access.require(isinstance(chapter,str) and 1<=len(chapter)<=100 and all(c.isalnum() or c in '-_' for c in chapter),400)
             if b['kind']=='image': access.require(b.get('prize') in KINDS,400)
-            else:
+            elif b['kind']=='scene':
                 access.require(isinstance(b.get('name'),str) and 1<=len(b['name'])<=100,400)
                 summary=b.get('summary',{});access.require(isinstance(summary,dict),400)
                 b['summary']={k:summary.get(k,0) for k in ('attempts','first_correct','chapters')}
@@ -119,6 +132,7 @@ def handle(h,db,method,connect,database,provider=generate):
                     with connect(database) as con:
                         if not access.grant(con,device,profile):
                             (Path(database).parent/'media'/f'{identity}.png').unlink(missing_ok=True)
+                            (Path(database).parent/'media'/f'{identity}.wav').unlink(missing_ok=True)
                             raise ValueError('Access changed')
                         con.execute("UPDATE ai_jobs SET status='done',result=? WHERE id=?",(json.dumps(result),identity))
                 except Exception:

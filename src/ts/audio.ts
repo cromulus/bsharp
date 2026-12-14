@@ -47,9 +47,12 @@ export function getAudioFiles(instrument: string): Map<string, AudioFileInfo[]> 
 // One media element retains Safari's user-gesture authorization across sounds.
 let player: HTMLAudioElement | null = null;
 let playbackId = 0;
+const stopListeners = new Set<() => void>();
+export function onPlaybackStopped(listener: () => void): void { stopListeners.add(listener); }
 export function stopPlayback(): void {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) window.speechSynthesis.cancel();
     playbackId++;
+    stopListeners.forEach(listener => listener());
     if (player) {
         player.pause();
         player.currentTime = 0;
@@ -70,6 +73,8 @@ function prepareAudio(src: string, onEnded: () => void): HTMLAudioElement {
     player.onended = onEnded;
     return player;
 }
+
+export function audioUrlElem(src: string): HTMLAudioElement { return prepareAudio(src, () => {}); }
 
 export function audioFileElem(audioFile: AudioFileInfo, onEnded: () => void): HTMLAudioElement {
     return prepareAudio('static/chords/' + audioFile.filename, onEnded);

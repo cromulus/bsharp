@@ -12,3 +12,7 @@ sample-source/**/raw/
 **/prompt.md
 AGENTS.md
 CLAUDE.md
+
+.envrc
+.env
+.env.*

@@ -40,3 +40,29 @@ class AITest(AccessTest):
             self.assertEqual(self.call(self.owner,'POST','/api/ai/job',{**body,'profile_id':other['id']})[0],429)
 
 if __name__=='__main__':unittest.main()
+
+class SpeechTest(AccessTest):
+    def test_speech_replay_reuses_audio_and_requires_profile_authority(self):
+        p=self.profile();self.call(self.owner,'POST','/api/ai/settings',{'profile_id':p['id'],'enabled':True})
+        env={'OPENAI_API_KEY':'test-only','BSHARP_AI_ZDR_VERIFIED':'1','BSHARP_AI_MONTHLY_CENTS':'5000'}
+        body={'profile_id':p['id'],'kind':'speech','text':'Let us help the music parade!'}
+        def speech(text,path):
+            import wave
+            path.parent.mkdir(parents=True,exist_ok=True)
+            with wave.open(str(path),'wb') as f:f.setnchannels(1);f.setsampwidth(2);f.setframerate(24000);f.writeframes(b'\x00\x00'*240)
+            return {'audio':path.stem}
+        with patch.dict(os.environ,env),patch('generation.moderate'),patch('narration.synthesize',side_effect=speech) as synth:
+            status,job=self.call(self.owner,'POST','/api/ai/job',body);self.assertEqual(status,202)
+            for _ in range(50):
+                result=self.call(self.owner,'GET','/api/ai/job/'+job['id'])[1]
+                if result['status']!='running':break
+                time.sleep(.01)
+            self.assertEqual(result['status'],'done')
+            replay=self.call(self.owner,'POST','/api/ai/job',body)[1]
+            self.assertEqual(replay['id'],job['id']);self.assertEqual(synth.call_count,1)
+            self.assertEqual(self.call(self.other,'GET','/api/ai/media/'+job['id'])[0],401)
+            self.assertEqual(self.call(self.owner,'POST','/api/ai/job',{**body,'text':'x'*501})[0],400)
+            audio=Path(self.db).parent/'media'/f"{job['id']}.wav"
+            self.assertTrue(audio.is_file())
+            self.assertEqual(self.call(self.owner,'DELETE','/api/sync/'+p['id'],token=p['token'])[0],200)
+            self.assertFalse(audio.exists())

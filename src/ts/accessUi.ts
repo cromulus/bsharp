@@ -60,7 +60,7 @@ export function initAccessUi():void {
         dialog.showModal();void refresh().catch(fail);
         const pair=pairFor(getCurrentProfile().id); ai.checked=false;
         ai.disabled=!!pair && !accessSession?.profiles.some(p=>p.profile_id===pair.id&&p.role==='owner');
-        if(pair)void api('/api/ai/settings/'+pair.id).then(s=>{ai.checked=s.enabled;aiStatus.textContent=s.available?'Generated stories and pictures use this child’s name, choices, and practice summary. Device voices read the story aloud.':'Authored stories are ready. Live AI awaits the server’s key, child-data settings, and generation allowance.';}).catch(()=>{});
+        if(pair)void api('/api/ai/settings/'+pair.id).then(s=>{ai.checked=s.enabled;aiStatus.textContent=s.available?'Generated stories and pictures use this child’s name, choices, and practice summary. OpenAI generates the story voice too.':'Authored stories are ready. Live AI is unavailable; your saved prizes remain available.';}).catch(()=>{});
     };
     ai.onchange=async()=>{
         try {const pair=await ensurePair(getCurrentProfile().id);await api('/api/ai/settings','POST',{profile_id:pair.id,enabled:ai.checked});aiStatus.textContent=ai.checked?'Personalization enabled when the server is configured.':'Using authored stories and keepsakes.';}
