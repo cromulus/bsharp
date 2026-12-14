@@ -24,7 +24,7 @@ const server = http.createServer(async (req, res) => {
     }
     try {
         const pathname=new URL(req.url,'http://localhost').pathname;
-        if(gated && !['/access.html','/access.js'].includes(pathname)) {
+        if(gated && !['/access.html','/access.js','/sw.js'].includes(pathname)) {
             const check=await fetch('http://127.0.0.1:8081/api/access/check',{headers:{cookie:req.headers.cookie??''}});
             if(!check.ok){res.writeHead(302,{Location:'/access.html'});res.end();return;}
         }

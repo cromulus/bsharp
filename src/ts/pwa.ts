@@ -25,8 +25,16 @@ export async function initPwa(): Promise<void> {
         };
         observeInstall();
         registration.addEventListener('updatefound', observeInstall);
-        await navigator.serviceWorker.ready;
-        if (!registration.waiting) status.textContent = 'Ready for offline practice';
+        const ready = await navigator.serviceWorker.ready;
+        if (!registration.waiting) {
+            const cached = await new Promise<boolean>(resolve => {
+                const channel = new MessageChannel();
+                const timeout = setTimeout(() => resolve(false), 20000);
+                channel.port1.onmessage = event => { clearTimeout(timeout); channel.port1.close(); resolve(event.data === true); };
+                ready.active?.postMessage('CACHE_APPROVED', [channel.port2]);
+            });
+            status.textContent = cached ? 'Ready for offline practice' : 'Offline download unavailable. Reopen online to retry.';
+        }
         // Best effort; browsers retain discretion to evict device storage.
         navigator.storage?.persist?.().catch(() => false);
     } catch {

@@ -15,7 +15,7 @@ A person's invitation QR offers two paths:
 
 The inviter approves the exact request and its scope from an authenticated device. A short matching phrase identifies the pending request when people are together; a name alone is not authentication. If a general invitation QR is used for sharing, the inviter selects the child before approval. A QR created from a particular child's profile can preselect that child, but still requires approval before access or key exchange.
 
-Pending requests show a clear waiting state and can be rejected or expire. Reusing or photographing the QR can create a new request while it remains valid, but cannot reuse someone else's approval. Invitations can be disabled. Each approval is bound to the requesting device/account and consumed once, atomically.
+Pending requests show a clear waiting state and can be rejected or expire. Reusing or photographing the QR can create a new request while it remains valid, but cannot reuse someone else's approval. Invitations expire after 24 hours; an explicit early-cancel control remains future work. Each approval is bound to the requesting device/account and consumed once, atomically.
 
 ## Profiles are the sync boundary
 

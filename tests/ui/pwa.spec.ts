@@ -24,6 +24,10 @@ test('failed playback does not accept an unheard answer and can be retried', asy
 test('installed cache supports a cold offline launch and audio byte ranges', async ({ page }) => {
   const server = createServer(async (request, response) => {
     try {
+      if (request.url === '/api/access/session') {
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify({legacy:true,device_id:'offline-fixture',account:true,can_invite:false,profiles:[]}));return;
+      }
       const path = new URL(request.url!, 'http://localhost').pathname.replace(/^\/practice/, '');
       const file = resolve('dist', '.' + (path === '/' ? '/index.html' : path));
       const types: Record<string, string> = { js: 'text/javascript', html: 'text/html', css: 'text/css', mp3: 'audio/mpeg' };

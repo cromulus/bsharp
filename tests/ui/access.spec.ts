@@ -69,3 +69,38 @@ test('general QR sharing preserves the inviter choice across request refreshes',
         expect(names).toContain('Chosen child');expect(names).not.toContain('Other child');
     } finally {await Promise.allSettled([a.close(),b.close()]);}
 });
+
+test.describe('installed app approval migration',()=>{
+    test.use({serviceWorkers:'allow'});
+    test('old navigation cache reaches owner QR and preserves profiles, then caches approved practice',async({page,context})=>{
+        const {writeFile,unlink}=await import('node:fs/promises');
+        const legacy=resolve(__dirname,'../../dist/legacy-sw.js');
+        await writeFile(legacy,`self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(Promise.resolve(new Response('<!doctype html><script>navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"})</script>',{headers:{'Content-Type':'text/html'}})));});`);
+        try {
+            const server=resolve(__dirname,'../../server');
+            const recovery=()=>execFileSync('python3',['-c','import sys;sys.path.insert(0,sys.argv[1]);import access;print(access.recovery_code(sys.argv[2]))',server,'/tmp/bsharp-access-e2e.sqlite3'],{encoding:'utf8'}).trim();
+            const first=recovery();expect((await page.request.post('/api/access/recover',{data:{code:first,label:'Existing phone'}})).status()).toBe(200);
+            // Public landing page has no automatic worker registration.
+            await page.goto('/access.html#invite=placeholder');
+            await page.evaluate(async()=>{
+                localStorage.setItem('migration-progress','saved child progress');
+                await navigator.serviceWorker.register('/legacy-sw.js');await navigator.serviceWorker.ready;
+            });
+            await expect.poll(()=>page.evaluate(()=>navigator.serviceWorker.controller?.scriptURL)).toContain('legacy-sw.js');
+            await context.clearCookies();
+            await page.goto('/access.html#recover='+recovery());
+            await expect.poll(()=>page.evaluate(()=>navigator.serviceWorker.controller?.scriptURL),{timeout:30000}).toContain('/sw.js');
+            // Existing installed releases need one refresh to use the replacement worker.
+            await page.reload();
+            await expect(page.locator('#access-title')).toHaveText('Connect your owner device',{timeout:30000});
+            expect(await page.evaluate(()=>localStorage.getItem('migration-progress'))).toBe('saved child progress');
+            await page.locator('#access-form button').click();
+            await expect(page.locator('#offline-status')).toHaveText('Ready for offline practice',{timeout:60000});
+            await page.reload();
+            expect(await page.evaluate(()=>localStorage.getItem('migration-progress'))).toBe('saved child progress');
+            expect(await page.evaluate(async()=>{const r=await fetch('static/chords/piano/ceg_red_short.mp3',{headers:{Range:'bytes=0-99'}});return {status:r.status,size:(await r.arrayBuffer()).byteLength};})).toEqual({status:206,size:100});
+            // Even an active offline worker must send approval navigation to the server.
+            await page.goto('/access.html#invite=another-placeholder');await expect(page.locator('#access-form')).toBeVisible();
+        } finally {await unlink(legacy);}
+    });
+});

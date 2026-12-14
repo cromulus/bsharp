@@ -3,7 +3,7 @@
 Release: 2026.12.14-adventure.1. Preserve the existing hostname, browser storage,
 SQLite volume, and encryption keys. Back up SQLite with its online backup API.
 The web container uses nginx auth_request; only the approval landing page, its
-script, public health checks, and admission endpoints work before approval.
+script, the public service-worker migration script, health checks, and admission endpoints work before approval.
 
 ## Owner setup and recovery
 
@@ -29,7 +29,7 @@ children merely because a device is admitted.
 
 Sessions expire after 90 days. Recovery can admit the owner's device again; other
 devices request fresh approval. Revocation blocks future server access, not data
-already downloaded. An older cached app can remain usable offline until updated.
+already downloaded. An older cached app can remain usable offline until updated. Online upgrades replace its navigation handler so approval QR links reach the server without clearing local profiles. If scanning initially displays the older app, refresh once after the update or close all BSharp windows and scan again.
 New approved devices also keep offline practice; current authorization is checked
 on reconnection. Home Screen app storage may differ from Safari: paste the setup
 or invitation URL into that app's waiting page if needed.
