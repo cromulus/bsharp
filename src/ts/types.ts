@@ -34,6 +34,7 @@ export interface Tally {
 }
 
 export interface SessionStats {
+    sync_id?: string;
     current_chord: string;
     start_time: number;
     updated_time: number;

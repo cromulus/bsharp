@@ -30,7 +30,8 @@ function session(value: unknown): SessionStats {
         if (typeof time !== 'number' || !Number.isFinite(time) || time < 0) throw new Error('Invalid session date.');
     }
     if (typeof data.done !== 'boolean') throw new Error('Invalid session status.');
-    return { ...tally(data), current_chord: chord(data.current_chord), start_time: data.start_time, updated_time: data.updated_time,
+    if (data.sync_id !== undefined && (typeof data.sync_id !== 'string' || !/^[A-Za-z0-9_.:-]{1,100}$/.test(data.sync_id))) throw new Error('Invalid session identity.');
+    return { ...(data.sync_id ? { sync_id: data.sync_id } : {}), ...tally(data), current_chord: chord(data.current_chord), start_time: data.start_time, updated_time: data.updated_time,
         done: data.done, notes: data.notes == null ? { correct: 0, identifications: 0, confusion_matrix: {} } : tally(data.notes) };
 }
 

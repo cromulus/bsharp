@@ -1,5 +1,13 @@
 # Changelog
 
+## Web 2026.12.14-sync.1
+
+- Keep QR-paired browser profiles synchronized, including offline progress, practice history, adventures, and stickers.
+- Encrypt shared profiles in the browser and retain local progress when disconnected.
+- Include the four listening adventures, sticker book, and one-time profile transfers in the production release.
+- Fix keyboard access to the grown-up controls and reopening transfer previews.
+- Document the next OpenAI story and image-prize experience; AI generation is not enabled in this release.
+
 ## v1.5 - 2026-07-23
 
 - Update Android compatibility for current Android versions

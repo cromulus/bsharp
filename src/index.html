@@ -155,6 +155,7 @@
                     </details>
                 </section>
                 <button id="open-transfer" class="button settings-button" type="button">Transfer a profile</button>
+                <p id="profile-sync-status" role="status" aria-live="polite"></p>
                 <div id="profile-switcher"></div>
                 <div class="entry-row">
                     <label for="profile_name">Profile Name:</label>
@@ -594,13 +595,15 @@
         </dialog>
         <dialog id="transfer-dialog" aria-labelledby="transfer-title">
             <h2 id="transfer-title">Transfer a profile</h2>
-            <p>Copy a profile to another phone or browser. This is a snapshot; future practice stays on each device.</p>
+            <p>Pair browsers to keep this player's progress, settings, adventures, and stickers in sync. Play offline and catch up when connected.</p>
             <section id="transfer-send">
                 <label for="transfer-source">Profile to send</label>
                 <select id="transfer-source"></select>
                 <label for="transfer-address">BSharp web address</label>
                 <input id="transfer-address" type="url" spellcheck="false">
+                <label><input id="transfer-sync" type="checkbox" checked> Keep these browsers in sync</label>
                 <button id="generate-transfer" class="button" type="button">Create QR code</button>
+                <button id="disconnect-sync" class="button" type="button" hidden>Disconnect this browser</button>
                 <div id="transfer-output" hidden>
                     <canvas id="transfer-qr" role="img" aria-label="Scan with the other phone’s camera to copy this profile" hidden></canvas>
                     <p id="transfer-qr-help"></p>
@@ -609,7 +612,7 @@
                     <button id="copy-transfer" class="button" type="button">Copy link</button>
                 </div>
                 <button id="download-transfer" class="button" type="button">Save profile transfer file</button>
-                <p>The QR code, link and file contain this profile’s name, settings and full saved history. Share only with someone you want to give this progress to.</p>
+                <p>A pairing link gives access to this player's future progress too. Share it only with browsers you trust. Uncheck sync for a one-time copy. Saved transfer files are always one-time copies.</p>
                 <hr>
                 <label for="receive-transfer-file">Receive a profile transfer file</label>
                 <input id="receive-transfer-file" type="file" accept=".json,application/json">

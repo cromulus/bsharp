@@ -1,0 +1,29 @@
+#open-transfer { display: block; margin: 0 0 16px; }
+#transfer-dialog {
+    box-sizing: border-box;
+    width: min(560px, calc(100% - 24px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    padding: 22px;
+    border: 1px solid var(--edge);
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--ink);
+    text-align: left;
+    font-size: 16px;
+    line-height: 1.5;
+    &::backdrop { background: rgb(0 0 0 / 65%); }
+    h2 { margin: 0; font-size: 24px; }
+    label { display: block; margin-top: 14px; }
+    select, input:not([type=checkbox]), textarea {
+        display: block; box-sizing: border-box; width: 100%; max-width: 100%;
+        padding: 10px; border: 1px solid var(--edge); border-radius: 8px;
+        background: var(--surface); color: var(--ink); font: inherit;
+    }
+    textarea { overflow-wrap: anywhere; }
+    button { display: inline-block; margin: 12px 8px 0 0; min-height: 44px; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    #transfer-qr { display: block; width: 100%; height: auto; margin: 16px auto; image-rendering: pixelated; }
+    #transfer-replace-row { padding: 12px; border: 2px solid var(--edge); border-radius: 8px; }
+    #transfer-status { overflow-wrap: anywhere; }
+}

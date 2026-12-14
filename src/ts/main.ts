@@ -1,4 +1,5 @@
 import { initProfileTransfer } from './transferUi';
+import { initSync, recoverSyncTransaction } from './sync';
 import { initAdventures } from './adventureUi';
 import { initBackupImport } from './backupUi';
 import { initPwa } from './pwa';
@@ -167,6 +168,11 @@ document.addEventListener('click', (e) => {
 }, true);
 
 document.addEventListener('DOMContentLoaded', function () {
+    try { recoverSyncTransaction(); }
+    catch {
+        document.getElementById('storage-status')!.textContent = 'Progress recovery needs available browser storage. Keep this page open and free some space before reloading.';
+        return;
+    }
     void initPwa();
     initBackupImport();
     loadState();
@@ -191,6 +197,16 @@ document.addEventListener('DOMContentLoaded', function () {
     initActiveState();
     initProfileTransfer();
     initAdventures();
+    initSync(() => {
+        const current = getCurrentProfile();
+        stopCurrentAudio();
+        populateProfileUiElements();
+        setChordDisplayMode(current.chord_display_mode);
+        applyColorScheme(current.color_scheme);
+        changeInstrumentSelector(current.current_instrument);
+        changeSelector(current.current_chord);
+        updateStatsDisplay();
+    });
 });
 
 document.addEventListener('visibilitychange', () => {

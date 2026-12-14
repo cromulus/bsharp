@@ -60,6 +60,7 @@ export function newTally(): Tally {
 
 export function newStats(): SessionStats {
     return {
+        sync_id: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`,
         current_chord: STATE !== null ? STATE.current_chord : DEFAULT_CHORD,
         start_time: getCurrentTimestamp(),
         updated_time: getCurrentTimestamp(),
@@ -248,9 +249,10 @@ export function saveSessionHistory(): void {
 
     const currentStats = getCurrentProfile().stats;
     const lastSession = chordHistory[chordHistory.length - 1];
-    if (lastSession === undefined || currentStats.start_time !== lastSession.start_time) {
+    if (lastSession === undefined || currentStats.start_time !== lastSession.start_time ||
+        (currentStats.sync_id && lastSession.sync_id && currentStats.sync_id !== lastSession.sync_id)) {
         chordHistory.push(currentStats);
-    }
+    } else chordHistory[chordHistory.length - 1] = currentStats;
 
     sessionHistory[profileId] = currentSessionHistory;
     setObject(SESSION_HISTORY_KEY, sessionHistory);

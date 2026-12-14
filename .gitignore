@@ -1,4 +1,6 @@
 node_modules/
+__pycache__/
+*.sqlite3*
 dist/
 test-results/
 tests/screenshot/*-snapshots/

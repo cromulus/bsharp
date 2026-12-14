@@ -4,3 +4,19 @@ services:
     ports:
       - "127.0.0.1:8080:80"
     restart: unless-stopped
+  sync:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+    volumes:
+      - bsharp-sync:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/api/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+volumes:
+  bsharp-sync:

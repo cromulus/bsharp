@@ -94,13 +94,16 @@ export function installParentGate(open: () => void, close: () => void): void {
     const button = document.getElementById('hamburger-link') as HTMLButtonElement;
     let timer: ReturnType<typeof setTimeout> | null = null;
     let suppressClick = false;
+    let keyboardHolding = false;
     const cancel = () => {
         if (timer !== null) clearTimeout(timer);
         timer = null;
+        keyboardHolding = false;
         button.classList.remove('holding');
     };
-    const start = () => {
+    const start = (fromKeyboard = false) => {
         if (document.body.classList.contains('parent-mode') || timer !== null) return;
+        keyboardHolding = fromKeyboard;
         button.classList.add('holding');
         timer = setTimeout(() => {
             cancel();
@@ -110,10 +113,10 @@ export function installParentGate(open: () => void, close: () => void): void {
     };
     button.addEventListener('pointerdown', e => { if (e.isPrimary && e.button === 0) start(); });
     button.addEventListener('pointerup', cancel);
-    button.addEventListener('pointerleave', cancel);
+    button.addEventListener('pointerleave', () => { if (!keyboardHolding) cancel(); });
     button.addEventListener('pointercancel', cancel);
     button.addEventListener('keydown', e => {
-        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) start(); }
+        if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) start(true); }
     });
     button.addEventListener('keyup', e => {
         if (e.key === ' ' || e.key === 'Enter') {
