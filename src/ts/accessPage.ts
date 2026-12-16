@@ -59,3 +59,26 @@ document.getElementById('open-invitation')!.onclick=()=>{
         location.href=url.href;
     } catch(error){status.textContent=(error as Error).message;}
 };
+
+// Mobile browsers can overlay the keyboard without resizing the layout viewport.
+// Keep both the focused field and its action inside the visible part of the page.
+let keyboardFrame=0;
+function keepFocusedFieldVisible() {
+    const viewport=window.visualViewport;
+    const top=viewport?.offsetTop??0;
+    const height=viewport?.height??window.innerHeight;
+    document.body.style.setProperty('--keyboard-inset',`${Math.max(0,window.innerHeight-height-top)}px`);
+    cancelAnimationFrame(keyboardFrame);
+    keyboardFrame=requestAnimationFrame(()=>{
+        const focused=document.activeElement;
+        if(!(focused instanceof HTMLInputElement||focused instanceof HTMLSelectElement))return;
+        const target=focused.id==='invitation-paste'?document.getElementById('open-invitation')!:focused;
+        const bottom=target.getBoundingClientRect().bottom;
+        if(bottom>top+height-16)window.scrollBy(0,bottom-(top+height-16));
+    });
+}
+window.visualViewport?.addEventListener('resize',keepFocusedFieldVisible);
+window.visualViewport?.addEventListener('scroll',keepFocusedFieldVisible);
+window.addEventListener('resize',keepFocusedFieldVisible);
+document.addEventListener('focusin',keepFocusedFieldVisible);
+keepFocusedFieldVisible();

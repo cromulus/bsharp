@@ -1,5 +1,9 @@
 # Changelog
 
+## Web 2026.12.16-access.1
+
+- Keep the invitation paste field and action visible above mobile keyboards.
+
 ## Web 2026.12.14-adventure.2
 
 - Activate OpenAI stories, jokes, and chosen image prizes with a $50/month application allowance and parent opt-in.

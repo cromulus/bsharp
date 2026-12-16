@@ -141,3 +141,24 @@ test('late OpenAI narration cannot interrupt a chord and a replay uses cached au
     await expect.poll(()=>page.evaluate(()=>(window as any).playedSources.some((s:string)=>s.startsWith('blob:')))).toBe(true);
     expect(speechRequests).toBe(1);
 });
+
+test('the invitation paste field and open button remain above an overlaid mobile keyboard',async({page})=>{
+    await page.setViewportSize({width:390,height:844});
+    await page.addInitScript(()=>{
+        let height=844;
+        const viewport=new EventTarget();
+        Object.defineProperties(viewport,{height:{get:()=>height},offsetTop:{get:()=>0}});
+        Object.defineProperty(window,'visualViewport',{value:viewport});
+        (window as any).showTestKeyboard=()=>{height=344;viewport.dispatchEvent(new Event('resize'));};
+    });
+    await page.goto('/access.html');
+    await page.locator('summary').click();
+    const input=page.locator('#invitation-paste');
+    await input.fill('https://example.test/access.html#invite=example');
+    await page.evaluate(()=>(window as any).showTestKeyboard());
+    await expect.poll(async()=>{
+        const field=await input.boundingBox(),button=await page.locator('#open-invitation').boundingBox();
+        return !!field&&!!button&&field.y>=12&&button.y+button.height<=332;
+    }).toBe(true);
+    await expect(input).toHaveValue('https://example.test/access.html#invite=example');
+});
